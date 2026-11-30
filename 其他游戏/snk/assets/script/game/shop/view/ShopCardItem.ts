@@ -81,7 +81,7 @@ export class ShopCardItem extends GameComponent {
         });
         const offerState = this.business.getOfferState(roleId);
         const canBuy = offerState.canAfford && !offerState.teamFull && !offerState.isMaxLevel;
-        opacity.opacity = canBuy ? 255 : 212;
+        opacity.opacity = 255;
         this.mergeHighlight = offerState.willUpgrade && canBuy;
         if (!this.mergeHighlight) {
             this.mergeGraphics?.clear();

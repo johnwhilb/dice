@@ -363,6 +363,7 @@ export class ShopBll extends CCBusiness<Shop> {
             return;
         }
         if (!level.getNextLevel()) {
+            this.audio.play(ShopSound.Click);
             return;
         }
         if (model.gold < rule.xpPurchaseCost) {
@@ -390,6 +391,7 @@ export class ShopBll extends CCBusiness<Shop> {
             return;
         }
         if (model.shopLevel <= rule.getInitialShopLevel().level) {
+            this.audio.play(ShopSound.Click);
             return;
         }
         if (model.gold < rule.downgradeCost) {

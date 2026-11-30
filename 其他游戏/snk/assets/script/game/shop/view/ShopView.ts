@@ -881,6 +881,7 @@ export class ShopView extends CCView<Shop> {
 
     btnGuide() {
         if (!this.clickBlocked) {
+            this.audio.play(ShopSound.Click);
             this.getNode("txtGuideContent").getComponent(RichText).string = lang("shop_guide_content");
             this.model.guideOpen = true;
             this.guideOpening = true;
@@ -913,6 +914,7 @@ export class ShopView extends CCView<Shop> {
         if (this.model.rightButtonDown) {
             return;
         }
+        this.audio.play(ShopSound.Click);
         this.model.guideOpen = false;
         this.guideOpening = false;
     }

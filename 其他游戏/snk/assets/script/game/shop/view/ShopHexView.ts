@@ -112,13 +112,15 @@ export class ShopHexView extends GameComponent {
         if (!reward || reward.candidates[index] !== contentId) {
             return;
         }
+        const audio = smc.game.shop.getBusiness<ShopAudioBll>(ShopAudioBll);
         if (this.selectedIndex === index && this.selectedContentId === contentId) {
+            audio.play(ShopSound.Click);
             return;
         }
         const firstSelection = this.selectedIndex < 0;
         this.selectedIndex = index;
         this.selectedContentId = contentId;
-        smc.game.shop.getBusiness<ShopAudioBll>(ShopAudioBll).play(ShopSound.Select);
+        audio.play(ShopSound.Select);
 
         const cards = this.getNode("hexCards");
         cards.children.forEach((node, cardIndex) => {

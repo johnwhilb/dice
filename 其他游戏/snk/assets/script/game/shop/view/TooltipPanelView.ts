@@ -7,8 +7,9 @@ import { ColorConst } from "../../common/config/ColorConst";
 import { smc } from "../../common/SingletonModuleComp";
 import { TableShopRule } from "../../common/table/TableShopRule";
 import { UICommon } from "../../ui/UICommon";
+import { ShopAudioBll } from "../bll/ShopAudioBll";
 import { ShopBll } from "../bll/ShopBll";
-import { ShopEvent, ShopTooltipSaleKind } from "../ShopEvent";
+import { ShopEvent, ShopSound, ShopTooltipSaleKind } from "../ShopEvent";
 import type { IShopTooltipData, IShopTooltipSale } from "../ShopEvent";
 
 const { ccclass } = _decorator;
@@ -24,6 +25,7 @@ export class TooltipPanelView extends GameComponent {
     private sale?: IShopTooltipSale;
     private upgradeItemIndex: number = -1;
     private rightButtonDown = false;
+    private soldOnClose: boolean = false;
     private readonly panelMotion = { progress: 0 };
     private readonly shownScale = new Vec3();
     private panelOpacity: UIOpacity;
@@ -55,7 +57,9 @@ export class TooltipPanelView extends GameComponent {
     onAdded(data: IShopTooltipData) {
         this.sale = data.sale;
         this.upgradeItemIndex = data.upgradeItemIndex ?? -1;
+        this.soldOnClose = false;
         this.renderContent(data.text);
+        smc.game.shop.getBusiness<ShopAudioBll>(ShopAudioBll).play(ShopSound.Click);
     }
 
     private renderContent(text: string) {
@@ -122,6 +126,9 @@ export class TooltipPanelView extends GameComponent {
     private playCloseAnimation(next: () => void) {
         this.sale = undefined;
         this.upgradeItemIndex = -1;
+        if (!this.soldOnClose) {
+            smc.game.shop.getBusiness<ShopAudioBll>(ShopAudioBll).play(ShopSound.Click);
+        }
         if (!this.node.activeInHierarchy || this.panelMotion.progress === 0) {
             Tween.stopAllByTarget(this.panelMotion);
             next();
@@ -208,6 +215,7 @@ export class TooltipPanelView extends GameComponent {
         } else {
             sold = business.sellItem(sale.index);
         }
+        this.soldOnClose = sold;
         if (sold && sale.effectOrigin) {
             this.dispatchEvent(ShopEvent.ShowRoleSaleEffect, sale.effectOrigin);
         }
