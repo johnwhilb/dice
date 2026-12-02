@@ -7,6 +7,9 @@ export class ShopAudioBll extends CCBusiness<Shop> {
     /** 根据操作 sound 播放商店反馈，购买和道具升级可同时播放多层音效。 */
     play(sound: ShopSound) {
         switch (sound) {
+            case ShopSound.Click:
+                GameAudio.playSwitchPair();
+                break;
             case ShopSound.Buy:
                 GameAudio.playEffect(switchSound);
                 GameAudio.playEffect(coinSounds);

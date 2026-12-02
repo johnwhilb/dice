@@ -44,6 +44,8 @@ export enum ShopEvent {
 
 /** 商店音效标识。 */
 export enum ShopSound {
+    /** 与主界面一致的通用点击声。 */
+    Click = "sfxShopClick",
     /** 购买角色。 */
     Buy = "sfxShopBuy",
     /** 出售角色或道具。 */
