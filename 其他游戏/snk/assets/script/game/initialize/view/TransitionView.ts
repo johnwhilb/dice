@@ -97,13 +97,16 @@ export class TransitionView extends Component {
             }
         };
         return new Promise<boolean>((resolve) => {
+            const revealDelay = 0.2;
+            const revealDuration = 0.35;
+            const titleExitDuration = 0.05;
             const reveal = (ready: boolean) => {
                 const inner = { radius: coverage };
                 draw(0, 0, coverage);
                 tween(inner)
-                    .delay(0.3)
+                    .delay(revealDelay)
                     .to(
-                        0.6,
+                        revealDuration,
                         { radius: 0 },
                         {
                             onUpdate: () => {
@@ -117,16 +120,16 @@ export class TransitionView extends Component {
                     })
                     .start();
                 tween(this.title)
-                    .delay(0.85)
-                    .to(0.05, { scale: new Vec3(0, 0, 1) }, { easing: "cubicInOut" })
+                    .delay(revealDelay + revealDuration - titleExitDuration)
+                    .to(titleExitDuration, { scale: new Vec3(0, 0, 1) }, { easing: "cubicInOut" })
                     .start();
             };
             const outer = { radius: 0 };
             tween(this.title).delay(0.35).to(0.1, { scale: Vec3.ONE }, { easing: "cubicInOut" }).start();
             tween(outer)
-                .delay(0.25)
+                .delay(0.2)
                 .to(
-                    0.6,
+                    0.35,
                     { radius: coverage },
                     {
                         onUpdate: () => {
@@ -220,11 +223,11 @@ export class TransitionView extends Component {
             GameAudio.playEffect(coinSounds);
             this.lines[0].nudgeStarted = undefined;
             this.setLine(1, `利息：${reward.interest}`, true);
-        }, 0.3);
+        }, 0.2);
         this.scheduleOnce(() => {
             GameAudio.playEffect(coinSounds);
             this.lines[1].nudgeStarted = undefined;
             this.setLine(2, `合计：${reward.roundGold + reward.pickedUpGold + reward.interest}`, true);
-        }, 0.5);
+        }, 0.3);
     }
 }

@@ -6,8 +6,8 @@ import type { IPlayerData } from "../model/PlayerModel";
 const { ccclass } = _decorator;
 
 @ccclass("PlayerHpItem")
-export class PlayerHpItem extends GameComponent {
-    // 血条仅用于展示，关闭根节点触摸监听，避免阻挡战场触摸。
+export class PlayerInfoItem extends GameComponent {
+    // 角色信息仅用于展示，关闭根节点触摸监听，避免阻挡战场触摸。
     protected setButton() {
         super.setButton(false);
     }
@@ -18,17 +18,21 @@ export class PlayerHpItem extends GameComponent {
     private hurtFlash: number = 0;
     private pulseElapsed: number = 0;
     private alive: boolean = true;
-    private initialized: boolean = false;
+    private player: IPlayerData | null = null;
+    private attackCdFill: Sprite;
 
     setData(player: IPlayerData) {
         const color = ColorConst.getPlayerColor(player.roleId);
         const nextRatio = player.stats.hp > 0 ? Math.max(0, Math.min(1, player.hp / player.stats.hp)) : 0;
-        const damaged = this.initialized && nextRatio < this.currentRatio - 0.001;
+        const samePlayer = this.player === player;
+        const damaged = samePlayer && nextRatio < this.currentRatio - 0.001;
+        this.player = player;
         this.roleColor = color;
         this.alive = player.hp > 0;
-        if (!this.initialized) {
+        if (!samePlayer) {
             this.trailRatio = nextRatio;
-            this.initialized = true;
+            this.hurtFlash = 0;
+            this.pulseElapsed = 0;
         } else if (nextRatio > this.trailRatio) {
             this.trailRatio = nextRatio;
         }
@@ -36,7 +40,16 @@ export class PlayerHpItem extends GameComponent {
         if (damaged) {
             this.hurtFlash = 0.22;
         }
+        this.attackCdFill ??= this.getNode("attackCdFill").getComponent(Sprite);
+        this.refreshAttackCooldown(player);
         this.applyVisuals();
+    }
+
+    refreshAttackCooldown(player: IPlayerData) {
+        const interval = player.skill.interval;
+        this.attackCdFill.fillRange = player.hp > 0 && interval > 0
+            ? Math.max(0, Math.min(1, 1 - player.attackTimer / interval))
+            : 0;
     }
 
     update(deltaTime: number) {
@@ -70,7 +83,7 @@ export class PlayerHpItem extends GameComponent {
         const fillSprite = fill.getComponent(Sprite);
 
         const bounce = this.hurtFlash > 0 ? 1 + 0.16 * Math.sin((this.hurtFlash / 0.22) * Math.PI) : 1;
-        this.node.setScale(bounce, bounce, 1);
+        this.getNode("hpBars").setScale(bounce, bounce, 1);
 
         const lowHp = this.alive && this.currentRatio > 0 && this.currentRatio <= 0.3;
         if (!this.alive) {

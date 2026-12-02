@@ -19,7 +19,7 @@ import type { Battle } from "../Battle";
 import { BattleBll } from "../bll/BattleBll";
 import { PlayerEvent } from "../../player/PlayerEvent";
 import { PlayerView } from "../../player/view/PlayerView";
-import { PlayerHpItem } from "../../player/view/PlayerHpItem";
+import { PlayerInfoItem } from "../../player/view/PlayerInfoItem";
 import type { IPlayerData } from "../../player/model/PlayerModel";
 import { BattleEvent, BattleState } from "../BattleEvent";
 import { EnemyEvent } from "../../enemy/EnemyEvent";
@@ -259,6 +259,10 @@ export class BattleView extends CCView<Battle> {
                 );
             }
         });
+        const playerInfoItems = this.getNode("nodePlayerInfo").children;
+        this.model.players.forEach((player, index) => {
+            playerInfoItems[index].getComponent(PlayerInfoItem).refreshAttackCooldown(player);
+        });
         this.updateStreakBadge(model.killStreak);
         this.effects.render(game, this.floorGraphics);
     }
@@ -291,11 +295,6 @@ export class BattleView extends CCView<Battle> {
                 body.setData(this.model.players[index]);
             }
         });
-        this.getNode("lbtParty").getComponent(Label).string = this.model.players
-            .map((player) => {
-                return `${player.config.name} Lv.${player.level}`;
-            })
-            .join("  /  ");
         this.refreshPose();
         this.setRwdContent(this.getNode("nodePlayerInfo"), this.model.players);
     }
@@ -312,14 +311,14 @@ export class BattleView extends CCView<Battle> {
             const item = children[index];
             item.active = !!player;
             if (player) {
-                item.getComponent(PlayerHpItem).setData(player);
+                item.getComponent(PlayerInfoItem).setData(player);
             }
         }
         itemBox.getComponent(Layout).updateLayout();
     }
 
     private refreshPlayerHp(event: string, index: number) {
-        this.getNode("nodePlayerInfo").children[index].getComponent(PlayerHpItem).setData(this.model.players[index]);
+        this.getNode("nodePlayerInfo").children[index].getComponent(PlayerInfoItem).setData(this.model.players[index]);
     }
 
     private refreshEnemies() {
