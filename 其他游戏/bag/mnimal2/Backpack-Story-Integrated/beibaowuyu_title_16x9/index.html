@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>背包物语 - 16:9 独立游戏主菜单 &amp; UIKit</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- 顶部预览切换条（?mode=capture 截屏模式自动隐藏） -->
+  <nav class="preview-toolbar" aria-label="预览模式切换">
+    <div class="toolbar-brand">《<span>背包物语</span>》16:9 独立游戏 UIKit</div>
+    <button class="toolbar-btn active" id="tabScreen" data-view="screen">主菜单 (1920×1080)</button>
+    <button class="toolbar-btn" id="tabLoading" data-view="loading">载入进度预览</button>
+    <button class="toolbar-btn" id="tabUikit" data-view="uikit">UIKit 拆件图鉴</button>
+    <button class="toolbar-btn" id="toolbarLangBtn">中 / EN</button>
+  </nav>
+
+  <!-- ==================== 视图 A：1920×1080 独立游戏主菜单界面 ==================== -->
+  <main class="screen-viewport" id="screenViewport">
+    <section class="game-stage" id="gameStage" aria-label="背包物语 16:9 独立游戏主界面">
+      <!-- Layer 1: 16:9 横版草地城堡战场 -->
+      <img class="stage-bg" src="assets/adapted/bg_battlefield_16x9.png" alt="背包物语 16:9 横版草地城堡战场" />
+
+      <!-- 战场柔和阳光浮尘氛围 -->
+      <div class="ambient-particles" aria-hidden="true">
+        <span class="dust-mote" style="left:21%;top:35%;width:7px;height:7px;--dur:6.4s;--delay:0s;"></span>
+        <span class="dust-mote" style="left:36%;top:27%;width:5px;height:5px;--dur:7.2s;--delay:1.1s;"></span>
+        <span class="dust-mote" style="left:53%;top:43%;width:8px;height:8px;--dur:8.1s;--delay:0.4s;"></span>
+        <span class="dust-mote" style="left:67%;top:31%;width:6px;height:6px;--dur:6.9s;--delay:2.0s;"></span>
+        <span class="dust-mote" style="left:78%;top:46%;width:7px;height:7px;--dur:7.6s;--delay:1.5s;"></span>
+        <span class="dust-mote" style="left:45%;top:64%;width:6px;height:6px;--dur:6.8s;--delay:2.4s;"></span>
+      </div>
+
+      <!-- Layer 2: 右上角轻量语言切换 -->
+      <div class="top-utility-dock">
+        <button class="util-icon-btn" id="stageLangBtn" title="切换中英文">
+          <img src="assets/extracted/icon_language.png" alt="语言切换" />
+          <span class="lang-label" id="stageLangLabel">简体中文</span>
+        </button>
+      </div>
+
+      <!-- Layer 3: 全新重设计的高对比独立游戏主标题徽章《背包物语》 -->
+      <header class="title-cluster">
+        <img class="crest-swords" src="assets/reused/icon_dual_swords.png" alt="交叉双剑徽章装饰" />
+        <img class="title-logo-img" src="assets/generated/logo_title_beibaowuyu.png" alt="背包物语 BACKPACK STORY 主标题 Logo" />
+        <img class="crest-backpack" src="assets/extracted/icon_backpack.png" alt="冒险皮质背包核心徽标" />
+      </header>
+
+      <!-- Layer 4: 16:9 横版 5v5 对阵战场小队（点击可跳跃互动） -->
+      <div class="battlefield-units" id="battlefieldUnits">
+        <!-- 左侧阵营（米石堡垒，向右冲锋） -->
+        <div class="unit" style="left:316px;top:454px;width:108px;z-index:16;--bob-dur:2.1s;--bob-delay:0.0s;" data-name="黄羽剑兵">
+          <img src="assets/extracted/char_left_swordsman.png" alt="左阵营黄羽剑兵" />
+        </div>
+        <div class="unit" style="left:254px;top:554px;width:112px;z-index:19;--bob-dur:2.4s;--bob-delay:0.4s;" data-name="绿帽游侠">
+          <img src="assets/extracted/char_left_archer.png" alt="左阵营绿帽弓箭手" />
+        </div>
+        <div class="unit" style="left:442px;top:562px;width:108px;z-index:20;--bob-dur:2.0s;--bob-delay:0.8s;" data-name="盾卫先锋">
+          <img src="assets/extracted/char_left_swordsman.png" alt="左阵营黄羽剑兵二号" />
+        </div>
+        <div class="unit" style="left:552px;top:452px;width:130px;z-index:17;--bob-dur:2.5s;--bob-delay:0.2s;" data-name="秘法巫师">
+          <img src="assets/extracted/char_hero_mage.png" alt="左阵营法杖巫师" />
+        </div>
+        <div class="unit" style="left:692px;top:504px;width:128px;z-index:21;--bob-dur:2.2s;--bob-delay:0.5s;" data-name="白鹰战斧勇士">
+          <img src="assets/extracted/char_left_viking.png" alt="左阵营白鹰战斧勇士" />
+        </div>
+
+        <!-- 右侧阵营（青石城堡，向左迎战） -->
+        <div class="unit" style="left:1058px;top:482px;width:122px;z-index:18;--bob-dur:2.3s;--bob-delay:0.3s;" data-name="红羽弩手">
+          <img src="assets/extracted/char_right_crossbow.png" alt="右阵营红羽弩手" />
+        </div>
+        <div class="unit" style="left:1202px;top:546px;width:132px;z-index:21;--bob-dur:2.1s;--bob-delay:0.7s;" data-name="长枪骑士">
+          <img src="assets/extracted/char_right_lancer.png" alt="右阵营骑乘长枪骑士" />
+        </div>
+        <div class="unit" style="left:1342px;top:448px;width:118px;z-index:16;--bob-dur:2.2s;--bob-delay:0.1s;" data-name="红羽卫兵">
+          <img src="assets/extracted/char_right_swordsman.png" alt="右阵营红羽剑兵" />
+        </div>
+        <div class="unit flip-x" style="left:1456px;top:538px;width:120px;z-index:20;--bob-dur:2.4s;--bob-delay:0.6s;" data-name="冰弓射手">
+          <img src="assets/extracted/char_hero_icearcher.png" alt="右阵营冰弓射手" />
+        </div>
+        <div class="unit" style="left:1582px;top:502px;width:116px;z-index:19;--bob-dur:2.0s;--bob-delay:0.9s;" data-name="城堡守卫">
+          <img src="assets/extracted/char_right_swordsman.png" alt="右阵营红羽剑兵二号" />
+        </div>
+      </div>
+
+      <!-- Layer 5: 独立游戏主菜单按钮区（继续游戏 / 新的开始 / 读取存档 / 冒险图鉴 / 游戏设置 / 退出游戏） -->
+      <nav class="indie-menu-dock" id="indieMenuDock" aria-label="游戏主菜单">
+        <!-- 主操作行：继续游戏（琥珀金主推） + 新的开始（绯红主按钮） -->
+        <div class="indie-primary-row">
+          <button class="indie-hero-btn is-focused" id="btnContinue" data-menu-idx="0">
+            <span class="focus-chevron" aria-hidden="true"></span>
+            <img class="btn-bg-img" src="assets/adapted/btn_indie_gold.png" alt="" />
+            <div class="hero-btn-inner">
+              <img class="hero-btn-icon" src="assets/extracted/icon_swords.png" alt="" />
+              <div class="hero-btn-copy">
+                <span class="hero-btn-title" data-i18n="continueGame">继续游戏</span>
+                <span class="hero-btn-sub" data-i18n="continueMeta">存档 1 · 第 3 章 绿荫堡垒</span>
+              </div>
+            </div>
+          </button>
+
+          <button class="indie-hero-btn" id="btnNewGame" data-menu-idx="1">
+            <span class="focus-chevron" aria-hidden="true"></span>
+            <img class="btn-bg-img" src="assets/extracted/btn_primary_crimson.png" alt="" />
+            <div class="hero-btn-inner">
+              <img class="hero-btn-icon" src="assets/extracted/icon_backpack.png" alt="" />
+              <div class="hero-btn-copy">
+                <span class="hero-btn-title" data-i18n="newGame">新的开始</span>
+                <span class="hero-btn-sub" data-i18n="newGameMeta">组建小队 · 开启全新旅程</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- 次级独立游戏菜单行：读取存档 · 冒险图鉴 · 游戏设置 · 退出游戏 -->
+        <div class="indie-secondary-row">
+          <button class="indie-sub-btn" id="btnLoadSave" data-menu-idx="2">
+            <img class="btn-bg-img" src="assets/extracted/btn_login_dark.png" alt="" />
+            <div class="sub-btn-inner">
+              <img class="sub-btn-icon" src="assets/extracted/icon_scroll.png" alt="" />
+              <span class="sub-btn-text" data-i18n="loadGame">读取存档</span>
+            </div>
+          </button>
+
+          <button class="indie-sub-btn" id="btnCompendium" data-menu-idx="3">
+            <img class="btn-bg-img" src="assets/extracted/btn_login_dark.png" alt="" />
+            <div class="sub-btn-inner">
+              <img class="sub-btn-icon" src="assets/extracted/icon_book.png" alt="" />
+              <span class="sub-btn-text" data-i18n="compendium">冒险图鉴</span>
+            </div>
+          </button>
+
+          <button class="indie-sub-btn" id="btnSettings" data-menu-idx="4">
+            <img class="btn-bg-img" src="assets/extracted/btn_login_dark.png" alt="" />
+            <div class="sub-btn-inner">
+              <img class="sub-btn-icon" src="assets/extracted/icon_settings.png" alt="" />
+              <span class="sub-btn-text" data-i18n="settings">游戏设置</span>
+            </div>
+          </button>
+
+          <button class="indie-sub-btn" id="btnExitGame" data-menu-idx="5">
+            <img class="btn-bg-img" src="assets/extracted/btn_login_dark.png" alt="" />
+            <div class="sub-btn-inner">
+              <svg class="sub-btn-icon exit-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              <span class="sub-btn-text" data-i18n="exitGame">退出游戏</span>
+            </div>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Layer 6: 冒险载入进度条（复刻 01_Title_Loading.psd） -->
+      <div class="loading-dock hidden" id="loadingDock">
+        <div class="loading-bar-wrap">
+          <img class="loading-track-img" src="assets/extracted/prg_loading_track.png" alt="" />
+          <div class="loading-fill-mask" id="loadingFillMask">
+            <img class="loading-fill-img" src="assets/extracted/prg_loading_fill.png" alt="" />
+          </div>
+          <div class="loading-label" id="loadingLabel">正在载入 第 3 章 绿荫堡垒... 54%</div>
+        </div>
+        <button class="loading-back-hint" id="backToMenuBtn" data-i18n="backMenu">返回主菜单</button>
+      </div>
+
+      <!-- Layer 7: 底部版本号 & 独立游戏按键提示 -->
+      <footer class="version-footer">Ver. 1.0.130</footer>
+      <div class="controls-legend" aria-hidden="true">
+        <span><kbd>↑↓←→</kbd><span data-i18n="hintMove">选择</span></span>
+        <span><kbd>Enter</kbd><span data-i18n="hintConfirm">确认</span></span>
+        <span><kbd>Esc</kbd><span data-i18n="hintBack">返回</span></span>
+      </div>
+
+      <!-- Layer 8A: 新的开始 - 难度选择弹窗 -->
+      <div class="modal-backdrop" id="newGameModal">
+        <div class="modal-panel">
+          <img class="modal-bg-img" src="assets/extracted/popup_bg.png" alt="" />
+          <img class="modal-deco-img" src="assets/extracted/popup_deco.png" alt="" />
+          <div class="modal-title-ribbon">
+            <img src="assets/extracted/popup_title_ribbon.png" alt="" />
+            <span data-i18n="newGameTitle">新的开始</span>
+          </div>
+          <div class="modal-body">
+            <img class="modal-divider" src="assets/extracted/deco_diamond_line.png" alt="" />
+            <div class="diff-grid" id="diffGrid">
+              <div class="diff-card selected" data-diff="标准冒险">
+                <img src="assets/extracted/char_left_archer.png" alt="标准冒险" />
+                <h4 data-i18n="diffNormal">标准冒险</h4>
+                <p data-i18n="diffNormalDesc">平衡的背包格子与敌人波次，适合首次体验《背包物语》。</p>
+              </div>
+              <div class="diff-card" data-diff="老兵挑战">
+                <img src="assets/extracted/char_left_viking.png" alt="老兵挑战" />
+                <h4 data-i18n="diffHard">老兵挑战</h4>
+                <p data-i18n="diffHardDesc">更密集的精英骑兵与精锐强敌，考验极致构筑策略。</p>
+              </div>
+              <div class="diff-card" data-diff="无尽征途">
+                <img src="assets/extracted/char_hero_mage.png" alt="无尽征途" />
+                <h4 data-i18n="diffEndless">无尽征途</h4>
+                <p data-i18n="diffEndlessDesc">无限扩张行囊与波次叠加，挑战最高防守回合纪录。</p>
+              </div>
+            </div>
+            <div class="modal-cta-row">
+              <button class="modal-cta-btn" id="confirmNewGameBtn">
+                <img src="assets/adapted/btn_indie_gold.png" alt="" />
+                <span data-i18n="startJourney">开启冒险</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-btn" data-close-modal="newGameModal" aria-label="关闭">
+          <img src="assets/extracted/btn_close.png" alt="关闭" />
+        </button>
+      </div>
+
+      <!-- Layer 8B: 读取存档 - 3 槽位存档管理弹窗 -->
+      <div class="modal-backdrop" id="loadSaveModal">
+        <div class="modal-panel">
+          <img class="modal-bg-img" src="assets/extracted/popup_bg.png" alt="" />
+          <img class="modal-deco-img" src="assets/extracted/popup_deco.png" alt="" />
+          <div class="modal-title-ribbon">
+            <img src="assets/extracted/popup_title_ribbon.png" alt="" />
+            <span data-i18n="loadGameTitle">读取存档</span>
+          </div>
+          <div class="modal-body">
+            <div class="save-slot-list">
+              <div class="save-slot" data-load-label="存档 1 · 第 3 章 绿荫堡垒">
+                <div class="slot-left">
+                  <img class="slot-avatar" src="assets/extracted/char_left_viking.png" alt="" />
+                  <div>
+                    <div class="slot-title">存档 1 · 第 3 章 绿荫堡垒</div>
+                    <div class="slot-meta">标准冒险 · 背包格子 24/30 · 游玩时长 02:18 · 今日 16:40</div>
+                  </div>
+                </div>
+                <span class="slot-tag gold" data-i18n="slotLoad">载入</span>
+              </div>
+              <div class="save-slot" data-load-label="存档 2 · 第 5 章 冰霜隘口">
+                <div class="slot-left">
+                  <img class="slot-avatar" src="assets/extracted/char_hero_mage.png" alt="" />
+                  <div>
+                    <div class="slot-title">存档 2 · 第 5 章 冰霜隘口</div>
+                    <div class="slot-meta">老兵挑战 · 背包格子 30/30 · 游玩时长 06:45 · 昨日 22:15</div>
+                  </div>
+                </div>
+                <span class="slot-tag" data-i18n="slotLoad">载入</span>
+              </div>
+              <div class="save-slot empty" id="emptySlotBtn">
+                <div class="slot-left">
+                  <img class="slot-avatar" src="assets/extracted/icon_backpack.png" alt="" />
+                  <div>
+                    <div class="slot-title" data-i18n="emptySlot">存档 3 · 空槽位</div>
+                    <div class="slot-meta" data-i18n="emptySlotDesc">点击创建一份全新冒险存档</div>
+                  </div>
+                </div>
+                <span class="slot-tag" style="background:#3A3C44;" data-i18n="slotCreate">新建</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-btn" data-close-modal="loadSaveModal" aria-label="关闭">
+          <img src="assets/extracted/btn_close.png" alt="关闭" />
+        </button>
+      </div>
+
+      <!-- Layer 8C: 冒险图鉴 - 双阵营角色图鉴弹窗 -->
+      <div class="modal-backdrop" id="compendiumModal">
+        <div class="modal-panel">
+          <img class="modal-bg-img" src="assets/extracted/popup_bg.png" alt="" />
+          <img class="modal-deco-img" src="assets/extracted/popup_deco.png" alt="" />
+          <div class="modal-title-ribbon">
+            <img src="assets/extracted/popup_title_ribbon.png" alt="" />
+            <span data-i18n="compendiumTitle">冒险图鉴</span>
+          </div>
+          <div class="modal-body">
+            <div class="codex-grid">
+              <div class="codex-item"><img src="assets/extracted/char_left_viking.png" alt="" /><div class="c-name">白鹰战斧勇士</div><div class="c-role">重装先锋</div></div>
+              <div class="codex-item"><img src="assets/extracted/char_hero_mage.png" alt="" /><div class="c-name">秘法法杖巫师</div><div class="c-role">范围法伤</div></div>
+              <div class="codex-item"><img src="assets/extracted/char_left_archer.png" alt="" /><div class="c-name">绿帽游侠弓手</div><div class="c-role">远程连射</div></div>
+              <div class="codex-item"><img src="assets/extracted/char_left_swordsman.png" alt="" /><div class="c-name">黄羽剑盾兵</div><div class="c-role">前排格挡</div></div>
+              <div class="codex-item"><img src="assets/extracted/char_right_lancer.png" alt="" /><div class="c-name">红羽长枪骑士</div><div class="c-role">高速突刺</div></div>
+              <div class="codex-item"><img src="assets/extracted/char_right_crossbow.png" alt="" /><div class="c-name">蓝帽重弩手</div><div class="c-role">破甲狙击</div></div>
+              <div class="codex-item"><img src="assets/extracted/char_hero_icearcher.png" alt="" /><div class="c-name">冰晶弓箭手</div><div class="c-role">冰冻减速</div></div>
+              <div class="codex-item"><img src="assets/extracted/char_right_swordsman.png" alt="" /><div class="c-name">红羽城堡卫兵</div><div class="c-role">阵地守卫</div></div>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-btn" data-close-modal="compendiumModal" aria-label="关闭">
+          <img src="assets/extracted/btn_close.png" alt="关闭" />
+        </button>
+      </div>
+
+      <!-- Layer 8D: 游戏设置弹窗（15_Settings.psd 真实切件） -->
+      <div class="modal-backdrop" id="settingsModal">
+        <div class="modal-panel">
+          <img class="modal-bg-img" src="assets/extracted/popup_bg.png" alt="" />
+          <img class="modal-deco-img" src="assets/extracted/popup_deco.png" alt="" />
+          <div class="modal-title-ribbon">
+            <img src="assets/extracted/popup_title_ribbon.png" alt="" />
+            <span data-i18n="settingsTitle">游戏设置</span>
+          </div>
+          <div class="modal-body">
+            <div class="setting-row">
+              <div class="setting-label">
+                <img src="assets/extracted/icon_bgm.png" alt="BGM" />
+                <span data-i18n="bgm">背景音乐</span>
+              </div>
+              <button class="game-toggle is-on" data-toggle="bgm">
+                <img class="track-img" src="assets/extracted/toggle_track_on.png" alt="" />
+                <img class="handle-img" src="assets/extracted/toggle_handle.png" alt="" />
+                <span class="toggle-text">ON</span>
+              </button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <img src="assets/extracted/icon_sfx.png" alt="SFX" />
+                <span data-i18n="sfx">战斗音效</span>
+              </div>
+              <button class="game-toggle is-on" data-toggle="sfx">
+                <img class="track-img" src="assets/extracted/toggle_track_on.png" alt="" />
+                <img class="handle-img" src="assets/extracted/toggle_handle.png" alt="" />
+                <span class="toggle-text">ON</span>
+              </button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <img src="assets/extracted/icon_settings.png" alt="Display" />
+                <span data-i18n="fullscreen">全屏显示</span>
+              </div>
+              <button class="game-toggle" id="fullscreenToggle" data-toggle="fullscreen">
+                <img class="track-img" src="assets/extracted/toggle_track_off.png" alt="" />
+                <img class="handle-img" src="assets/extracted/toggle_handle.png" alt="" />
+                <span class="toggle-text">OFF</span>
+              </button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <img src="assets/extracted/icon_language.png" alt="Language" />
+                <span data-i18n="langRow">界面语言</span>
+              </div>
+              <button class="lang-switch-pill" id="modalLangBtn">
+                <img src="assets/extracted/btn_login_dark.png" alt="" />
+                <span id="modalLangText">简体中文</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-btn" data-close-modal="settingsModal" aria-label="关闭设置">
+          <img src="assets/extracted/btn_close.png" alt="关闭" />
+        </button>
+      </div>
+
+      <!-- Layer 8E: 退出游戏确认弹窗 -->
+      <div class="modal-backdrop" id="exitModal">
+        <div class="modal-panel compact-panel">
+          <img class="modal-bg-img" src="assets/extracted/popup_bg.png" alt="" />
+          <img class="modal-deco-img" src="assets/extracted/popup_deco.png" alt="" />
+          <div class="modal-title-ribbon">
+            <img src="assets/extracted/popup_title_ribbon.png" alt="" />
+            <span data-i18n="exitTitle">退出游戏</span>
+          </div>
+          <div class="modal-body">
+            <p class="exit-message" data-i18n="exitPrompt">确定要离开《背包物语》返回桌面吗？<br/>您的最新冒险进度已自动保存。</p>
+            <div class="modal-cta-row">
+              <button class="modal-cta-btn" data-close-modal="exitModal">
+                <img src="assets/extracted/btn_login_dark.png" alt="" />
+                <span data-i18n="cancel">继续冒险</span>
+              </button>
+              <button class="modal-cta-btn" id="confirmExitBtn">
+                <img src="assets/extracted/btn_primary_crimson.png" alt="" />
+                <span data-i18n="confirmExit">确认退出</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-btn" data-close-modal="exitModal" aria-label="关闭">
+          <img src="assets/extracted/btn_close.png" alt="关闭" />
+        </button>
+      </div>
+
+      <!-- Toast 反馈气泡 -->
+      <div class="game-toast" id="gameToast"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 视图 B：UIKit 全套拆件素材图鉴 ==================== -->
+  <section class="uikit-view" id="uikitView" aria-label="UIKit 全套资产拆件图鉴">
+    <div class="uikit-header">
+      <div>
+        <h1>《<span>背包物语</span>》16:9 独立游戏主界面 · 真实素材 UIKit 拆件图鉴</h1>
+        <p>所有界面视觉组件均由本地透明 PNG 与 16:9 横版场景资产真实拼装，100% 断网可运行，支持直接导入 Unity / Godot / Cocos。</p>
+      </div>
+      <div class="uikit-stats">
+        <div class="stat-chip">资产总数<strong id="statTotal">0</strong></div>
+        <div class="stat-chip">T1 原包复用<strong id="statT1">0</strong></div>
+        <div class="stat-chip">T2 PSD无损提取<strong id="statT2">0</strong></div>
+        <div class="stat-chip">T3 统一精修重构<strong id="statT3">0</strong></div>
+        <div class="stat-chip">T4 全新原创Logo<strong id="statT4">0</strong></div>
+      </div>
+    </div>
+    <div id="uikitCatalogRoot"></div>
+  </section>
+
+  <script src="../beibaowuyu_game/run.js"></script>
+  <script src="../beibaowuyu_game/weapons.js"></script>
+  <script>
+    (function () {
+      const stage = document.getElementById('gameStage');
+      const body = document.body;
+      const menuDock = document.getElementById('indieMenuDock');
+      const loadingDock = document.getElementById('loadingDock');
+      const loadingFillMask = document.getElementById('loadingFillMask');
+      const loadingLabel = document.getElementById('loadingLabel');
+      const toastEl = document.getElementById('gameToast');
+
+      const params = new URLSearchParams(window.location.search);
+      const adventureSave = Adventure.enabled ? Adventure.load() : null;
+      function saveLabel(lang) {
+        if (!adventureSave) return lang === 'zh' ? '暂无冒险存档' : 'No saved adventure';
+        const floor = Number(adventureSave.map?.currentId.match(/^c(\d+)/)?.[1] || 0);
+        const ending = { victory: '已通关', defeat: '已落败' }[adventureSave.status];
+        return `${Adventure.names[adventureSave.hero]} · ${ending || (floor ? `第 ${floor} 层` : '冒险起点')}`;
+      }
+      if (Adventure.enabled) {
+        document.querySelector('[data-diff="无尽征途"]').hidden = true;
+        const slots = [...document.querySelectorAll('.save-slot[data-load-label]')];
+        slots[1].hidden = true;
+        slots[1].style.display = 'none';
+        slots[0].style.display = adventureSave ? '' : 'none';
+        slots[0].querySelector('.slot-title').textContent = saveLabel('zh');
+        slots[0].querySelector('.slot-meta').textContent = adventureSave ?
+          `${adventureSave.difficulty === 'hard' ? '老兵挑战' : '标准冒险'} · ${adventureSave.gold} 金币` : '';
+      }
+      const isCapture = params.get('mode') === 'capture';
+      const initView = params.get('view') || 'screen';
+      const initLang = params.get('lang') === 'en' ? 'en' : 'zh';
+
+      if (isCapture) body.classList.add('capture-mode');
+
+      // 16:9 精准等比缩放适配任何分辨率窗口
+      function fitStage() {
+        if (body.classList.contains('uikit-mode')) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scale = Math.min(vw / 1920, vh / 1080);
+        stage.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      // 中英双语支持
+      let currentLang = initLang;
+      const i18n = {
+        zh: {
+          langBadge: '简体中文',
+          modalLang: '简体中文',
+          continueGame: '继续游戏',
+          continueMeta: '存档 1 · 第 3 章 绿荫堡垒',
+          newGame: '新的开始',
+          newGameMeta: '组建小队 · 开启全新旅程',
+          loadGame: '读取存档',
+          compendium: '冒险图鉴',
+          settings: '游戏设置',
+          exitGame: '退出游戏',
+          backMenu: '返回主菜单',
+          hintMove: '选择',
+          hintConfirm: '确认',
+          hintBack: '返回',
+          newGameTitle: '新的开始',
+          diffNormal: '标准冒险',
+          diffNormalDesc: '平衡的背包格子与敌人波次，适合首次体验《背包物语》。',
+          diffHard: '老兵挑战',
+          diffHardDesc: '更密集的精英骑兵与精锐强敌，考验极致构筑策略。',
+          diffEndless: '无尽征途',
+          diffEndlessDesc: '无限扩张行囊与波次叠加，挑战最高防守回合纪录。',
+          startJourney: '开启冒险',
+          loadGameTitle: '读取存档',
+          slotLoad: '载入',
+          slotCreate: '新建',
+          emptySlot: '存档 3 · 空槽位',
+          emptySlotDesc: '点击创建一份全新冒险存档',
+          compendiumTitle: '冒险图鉴',
+          settingsTitle: '游戏设置',
+          bgm: '背景音乐',
+          sfx: '战斗音效',
+          fullscreen: '全屏显示',
+          langRow: '界面语言',
+          exitTitle: '退出游戏',
+          exitPrompt: '确定要离开《背包物语》返回桌面吗？\n您的最新冒险进度已自动保存。',
+          cancel: '继续冒险',
+          confirmExit: '确认退出',
+          loadingPrefix: '正在载入 第 3 章 绿荫堡垒... '
+        },
+        en: {
+          langBadge: 'English',
+          modalLang: 'English',
+          continueGame: 'CONTINUE',
+          continueMeta: 'Slot 1 · Ch.3 Meadow Keep',
+          newGame: 'NEW GAME',
+          newGameMeta: 'Build Squad · Fresh Run',
+          loadGame: 'LOAD SAVE',
+          compendium: 'CODEX',
+          settings: 'SETTINGS',
+          exitGame: 'EXIT',
+          backMenu: 'Back to Title Menu',
+          hintMove: 'Navigate',
+          hintConfirm: 'Select',
+          hintBack: 'Back',
+          newGameTitle: 'NEW ADVENTURE',
+          diffNormal: 'Standard',
+          diffNormalDesc: 'Balanced pack slots & waves, ideal for your first run.',
+          diffHard: 'Veteran',
+          diffHardDesc: 'Elite knights & tighter waves for seasoned strategists.',
+          diffEndless: 'Endless',
+          diffEndlessDesc: 'Infinite waves and pack expansion for record chasers.',
+          startJourney: 'START RUN',
+          loadGameTitle: 'LOAD GAME',
+          slotLoad: 'Load',
+          slotCreate: 'New',
+          emptySlot: 'Slot 3 · Empty',
+          emptySlotDesc: 'Click to start a fresh adventure slot',
+          compendiumTitle: 'UNIT CODEX',
+          settingsTitle: 'SETTINGS',
+          bgm: 'BGM',
+          sfx: 'SFX',
+          fullscreen: 'Fullscreen',
+          langRow: 'Language',
+          exitTitle: 'EXIT GAME',
+          exitPrompt: 'Leave Backpack Story and return to desktop?\nYour latest progress has been auto-saved.',
+          cancel: 'Stay',
+          confirmExit: 'Quit Game',
+          loadingPrefix: 'Loading Ch.3 Meadow Keep... '
+        }
+      };
+
+      let currentProgress = 54;
+      let currentLoadingPrefix = null;
+      function applyLang(lang) {
+        if (Adventure.enabled) i18n[lang].continueMeta = saveLabel(lang);
+        currentLang = lang;
+        const dict = i18n[lang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) {
+            if (key === 'exitPrompt') {
+              el.innerHTML = dict[key].replace('\n', '<br/>');
+            } else {
+              el.textContent = dict[key];
+            }
+          }
+        });
+        document.getElementById('stageLangLabel').textContent = dict.langBadge;
+        document.getElementById('modalLangText').textContent = dict.modalLang;
+        loadingLabel.textContent = (currentLoadingPrefix || dict.loadingPrefix) + currentProgress + '%';
+      }
+
+      function toggleLang() {
+        currentLoadingPrefix = null;
+        applyLang(currentLang === 'zh' ? 'en' : 'zh');
+      }
+      document.getElementById('toolbarLangBtn').addEventListener('click', toggleLang);
+      document.getElementById('stageLangBtn').addEventListener('click', toggleLang);
+      document.getElementById('modalLangBtn').addEventListener('click', toggleLang);
+
+      // Toast 反馈
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      // 菜单按钮键盘/悬停焦点系统（独立游戏标配）
+      const menuButtons = Array.from(document.querySelectorAll('[data-menu-idx]'));
+      let focusIdx = 0;
+      function setMenuFocus(idx) {
+        focusIdx = (idx + menuButtons.length) % menuButtons.length;
+        menuButtons.forEach((b, i) => b.classList.toggle('is-focused', i === focusIdx));
+      }
+      menuButtons.forEach((btn, idx) => {
+        btn.addEventListener('mouseenter', () => setMenuFocus(idx));
+      });
+
+      window.addEventListener('keydown', e => {
+        if (body.classList.contains('uikit-mode')) return;
+        const anyModalOpen = document.querySelector('.modal-backdrop.open');
+        if (e.key === 'Escape') {
+          if (anyModalOpen) closeAllModals();
+          else if (!loadingDock.classList.contains('hidden')) setView('screen');
+          return;
+        }
+        if (anyModalOpen || !loadingDock.classList.contains('hidden')) return;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          if (focusIdx === 0) setMenuFocus(1);
+          else if (focusIdx === 1) setMenuFocus(0);
+          else setMenuFocus(2 + ((focusIdx - 2 + 1) % 4));
+        } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          if (focusIdx === 0) setMenuFocus(1);
+          else if (focusIdx === 1) setMenuFocus(0);
+          else setMenuFocus(2 + ((focusIdx - 2 + 3) % 4));
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          if (focusIdx === 0) setMenuFocus(2);
+          else if (focusIdx === 1) setMenuFocus(4);
+          else setMenuFocus(focusIdx < 4 ? 0 : 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          if (focusIdx >= 2) setMenuFocus(focusIdx < 4 ? 0 : 1);
+          else setMenuFocus(focusIdx === 0 ? 2 : 4);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          menuButtons[focusIdx].click();
+        }
+      });
+
+      // 视图切换
+      let loadInterval = null;
+      function setView(view) {
+        clearInterval(loadInterval);
+        document.querySelectorAll('.toolbar-btn[data-view]').forEach(b => {
+          b.classList.toggle('active', b.dataset.view === view);
+        });
+        if (view === 'uikit') {
+          body.classList.add('uikit-mode');
+        } else {
+          body.classList.remove('uikit-mode');
+          fitStage();
+          if (view === 'loading') {
+            menuDock.classList.add('hidden');
+            loadingDock.classList.remove('hidden');
+            currentProgress = 54;
+            loadingFillMask.style.width = '54%';
+            loadingLabel.textContent = (currentLoadingPrefix || i18n[currentLang].loadingPrefix) + '54%';
+          } else {
+            loadingDock.classList.add('hidden');
+            menuDock.classList.remove('hidden');
+          }
+        }
+      }
+
+      document.querySelectorAll('.toolbar-btn[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentLoadingPrefix = null;
+          setView(btn.dataset.view);
+        });
+      });
+
+      // 载入进度条流程
+      function launchAdventure(prefixText, doneToast) {
+        closeAllModals();
+        currentLoadingPrefix = prefixText;
+        setView('loading');
+        currentProgress = 14;
+        loadingFillMask.style.width = '14%';
+        loadingLabel.textContent = prefixText + '14%';
+        loadInterval = setInterval(() => {
+          currentProgress = Math.min(100, currentProgress + Math.floor(Math.random() * 14 + 9));
+          loadingFillMask.style.width = currentProgress + '%';
+          loadingLabel.textContent = prefixText + currentProgress + '%';
+          if (currentProgress >= 100) {
+            clearInterval(loadInterval);
+            showToast(doneToast);
+          }
+        }, 240);
+      }
+
+      // 弹窗控制
+      function openModal(id) {
+        closeAllModals();
+        document.getElementById(id).classList.add('open');
+      }
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+      }
+
+      document.getElementById('btnContinue').addEventListener('click', () => {
+        if (Adventure.enabled) {
+          if (Adventure.load()) Adventure.go('map');
+          else openModal('newGameModal');
+          return;
+        }
+        launchAdventure(
+          currentLang === 'zh' ? '正在载入 第 3 章 绿荫堡垒... ' : 'Loading Ch.3 Meadow Keep... ',
+          currentLang === 'zh' ? '存档载入完成，欢迎回到《背包物语》！' : 'Save loaded! Welcome back to Backpack Story!'
+        );
+      });
+      document.getElementById('btnNewGame').addEventListener('click', () => openModal('newGameModal'));
+      document.getElementById('btnLoadSave').addEventListener('click', () => openModal('loadSaveModal'));
+      document.getElementById('btnCompendium').addEventListener('click', () => openModal('compendiumModal'));
+      document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
+      document.getElementById('btnExitGame').addEventListener('click', () => openModal('exitModal'));
+      document.getElementById('backToMenuBtn').addEventListener('click', () => {
+        currentLoadingPrefix = null;
+        setView('screen');
+      });
+
+      // 难度卡片选择
+      let selectedDiff = '标准冒险';
+      document.querySelectorAll('.diff-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          selectedDiff = card.dataset.diff;
+        });
+      });
+
+      document.getElementById('confirmNewGameBtn').addEventListener('click', () => {
+        if (Adventure.enabled) {
+          if (adventureSave?.status === 'active' && !confirm('开始新冒险会覆盖已有进度。继续吗？')) return;
+          Adventure.go('select', { difficulty: selectedDiff === '老兵挑战' ? 'hard' : 'normal' });
+          return;
+        }
+        window.location.href = '../beibaowuyu_charselect_16x9/index.html';
+      });
+
+      // 存档槽点击
+      document.querySelectorAll('.save-slot[data-load-label]').forEach(slot => {
+        slot.addEventListener('click', () => {
+          if (Adventure.enabled) {
+            if (Adventure.load()) Adventure.go('map');
+            return;
+          }
+          const lbl = slot.dataset.loadLabel;
+          launchAdventure(`正在读取 ${lbl}... `, `${lbl} 载入完成！`);
+        });
+      });
+      document.getElementById('emptySlotBtn').addEventListener('click', () => openModal('newGameModal'));
+
+      document.getElementById('confirmExitBtn').addEventListener('click', () => {
+        closeAllModals();
+        showToast(currentLang === 'zh' ? '已自动保存进度，期待下次冒险！' : 'Progress saved. See you next adventure!');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', closeAllModals);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', e => { if (e.target === bd) closeAllModals(); });
+      });
+
+      // 设置开关交互
+      document.querySelectorAll('.game-toggle').forEach(tg => {
+        tg.addEventListener('click', () => {
+          const isOn = tg.classList.toggle('is-on');
+          tg.querySelector('.track-img').src = isOn
+            ? 'assets/extracted/toggle_track_on.png'
+            : 'assets/extracted/toggle_track_off.png';
+          tg.querySelector('.toggle-text').textContent = isOn ? 'ON' : 'OFF';
+          if (tg.dataset.toggle === 'fullscreen') {
+            if (isOn && document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen().catch(() => {});
+            } else if (!isOn && document.fullscreenElement) {
+              document.exitFullscreen().catch(() => {});
+            }
+          }
+        });
+      });
+
+      // 战场单位点击跳跃
+      document.querySelectorAll('.unit').forEach(u => {
+        u.addEventListener('click', () => {
+          u.classList.remove('hop');
+          void u.offsetWidth;
+          u.classList.add('hop');
+          setTimeout(() => u.classList.remove('hop'), 460);
+        });
+      });
+
+      // ==================== UIKit 全套资产拆件图鉴（与 assets/ 目录 100% 一一对应） ====================
+      const uikitCatalog = [
+        {
+          title: '核心 16:9 场景与全新重设计标题徽章',
+          cols: 4,
+          hero: true,
+          items: [
+            { name: '16:9 横版草地城堡战场', path: 'assets/adapted/bg_battlefield_16x9.png', size: '1920×1080 PNG', tier: 'T3', tierLabel: 'T3 统一横版重构', desc: '由 01_Title_Login.psd 无损道具与校准色阶柔暗角重构的宽屏主舞台。' },
+            { name: '《背包物语》高对比全新主标题', path: 'assets/generated/logo_title_beibaowuyu.png', size: '1240×420 PNG', tier: 'T4', tierLabel: 'T4 全新原创Logo', desc: '深岩铁板+鎏金八角切框+燕尾绯红飘带+奶白流金清晰大字，对比度达 13:1。' },
+            { name: '双剑交叉冠徽装饰', path: 'assets/reused/icon_dual_swords.png', size: '512×512 PNG', tier: 'T1', tierLabel: 'T1 原包直接复用', desc: '直接复用 icons/512/Weapon_DualSwords.png，置于主标题圆徽背后。' },
+            { name: '冒险皮质背包核心徽标', path: 'assets/extracted/icon_backpack.png', size: '94×87 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '提自 03_Lobby_Default.psd Layer 80，居中镶嵌于主标题顶部圆徽与「新的开始」钮。' }
+          ]
+        },
+        {
+          title: '战场双阵营 Q 版角色立绘（5v5 实装）',
+          cols: 4,
+          items: [
+            { name: '黄羽剑兵（左阵营）', path: 'assets/extracted/char_left_swordsman.png', size: '101×102 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 3，左阵营基础近战单位。' },
+            { name: '绿帽游侠弓手（左阵营）', path: 'assets/extracted/char_left_archer.png', size: '103×127 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 5，左阵营远程弓箭单位。' },
+            { name: '白鹰战斧勇士（左阵营）', path: 'assets/extracted/char_left_viking.png', size: '109×155 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 6，左阵营重装先锋英雄。' },
+            { name: '秘法法杖巫师（左阵营）', path: 'assets/extracted/char_hero_mage.png', size: '146×142 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '04_Play_Type1.psd epic_6 合层导出，丰富宽屏战阵。' },
+            { name: '红羽剑兵（右阵营）', path: 'assets/extracted/char_right_swordsman.png', size: '113×103 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 10，右阵营基础近战单位。' },
+            { name: '蓝帽红羽弩手（右阵营）', path: 'assets/extracted/char_right_crossbow.png', size: '113×122 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 11，右阵营中排弩手。' },
+            { name: '骑乘长枪骑士（右阵营）', path: 'assets/extracted/char_right_lancer.png', size: '115×136 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 12，右阵营冲锋骑士领袖。' },
+            { name: '冰晶弓箭射手（右阵营）', path: 'assets/extracted/char_hero_icearcher.png', size: '113×133 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '04_Play_Type1.psd epic_5 合层导出，镜像布置于右翼。' }
+          ]
+        },
+        {
+          title: '独立游戏主菜单按钮与加载进度控件',
+          cols: 3,
+          items: [
+            { name: '琥珀金主操作按钮（「继续游戏」）', path: 'assets/adapted/btn_indie_gold.png', size: '361×127 PNG', tier: 'T3', tierLabel: 'T3 统一精修', desc: '按原包 5px 纯黑描边+高光唇+3D底唇规范精修的琥珀金主按钮。' },
+            { name: '酒红主操作按钮（「新的开始」）', path: 'assets/extracted/btn_primary_crimson.png', size: '361×127 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login_Popup.psd Layer 8，招牌酒红立体按钮。' },
+            { name: '深炭次级菜单按钮（读档/图鉴/设置/退出）', path: 'assets/extracted/btn_login_dark.png', size: '551×107 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 33，支持 9-Slice 横向拉伸。' },
+            { name: '通用关闭按钮（红底+X）', path: 'assets/extracted/btn_close.png', size: '103×105 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login_Popup.psd 合成导出，置于弹窗正下方。' },
+            { name: '加载进度条外框轨道', path: 'assets/extracted/prg_loading_track.png', size: '997×49 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Loading.psd Layer 21，横版载入进度底槽。' },
+            { name: '加载进度条填充条', path: 'assets/extracted/prg_loading_fill.png', size: '528×41 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Loading.psd Layer 22，配合遮罩丝滑推进。' }
+          ]
+        },
+        {
+          title: '弹窗 9-Slice 容器与菱形装饰线',
+          cols: 4,
+          items: [
+            { name: '弹窗深炭主外框', path: 'assets/extracted/popup_bg.png', size: '855×748 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login_Popup.psd Layer 4，所有弹窗通用底框。' },
+            { name: '弹窗内切角描边装饰框', path: 'assets/extracted/popup_deco.png', size: '815×705 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login_Popup.psd Layer 5，经典暖灰切角细边内框。' },
+            { name: '弹窗标题菱形丝带横幅', path: 'assets/extracted/popup_title_ribbon.png', size: '555×98 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login_Popup.psd Layer 14，弹窗顶部标题横幅。' },
+            { name: '暖棕菱形分割装饰线', path: 'assets/extracted/deco_diamond_line.png', size: '448×39 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '03_Lobby_Default.psd Layer 38，经典 •——◇——• 装饰线。' }
+          ]
+        },
+        {
+          title: '独立菜单功能图标与开关控件',
+          cols: 5,
+          items: [
+            { name: '交叉战剑图标（「继续游戏」）', path: 'assets/extracted/icon_swords.png', size: '125×113 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '03_Lobby_Default.psd Layer 16，主 CTA 战剑图标。' },
+            { name: '卷轴存档图标（「读取存档」）', path: 'assets/extracted/icon_scroll.png', size: '98×100 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '03_Lobby_Default.psd Layer 76，读档菜单入口图标。' },
+            { name: '翻开典籍图标（「冒险图鉴」）', path: 'assets/extracted/icon_book.png', size: '134×108 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '03_Lobby_Default.psd Layer 17，兵种图鉴入口图标。' },
+            { name: '系统设置齿轮图标', path: 'assets/extracted/icon_settings.png', size: '90×86 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '04_Play_Type1.psd Layer 104，游戏设置入口图标。' },
+            { name: '全球语言切换图标', path: 'assets/extracted/icon_language.png', size: '46×46 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '15_Settings.psd Layer 39，中英双语切换入口。' },
+            { name: '背景音乐图标', path: 'assets/extracted/icon_bgm.png', size: '44×50 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '15_Settings.psd Layer 13，系统设置 BGM 图标。' },
+            { name: '战斗音效图标', path: 'assets/extracted/icon_sfx.png', size: '51×52 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '15_Settings.psd 合层导出，系统设置 SFX 图标。' },
+            { name: '开关轨道（开启态）', path: 'assets/extracted/toggle_track_on.png', size: '207×82 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '15_Settings.psd Layer 22，暖棕高对比开启滑槽。' },
+            { name: '开关轨道（关闭态）', path: 'assets/extracted/toggle_track_off.png', size: '207×82 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '15_Settings.psd Layer 27，深炭灰关闭态滑槽。' },
+            { name: '开关菱形滑块', path: 'assets/extracted/toggle_handle.png', size: '81×85 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '15_Settings.psd Layer 24，标志性菱形立体滑块。' }
+          ]
+        }
+      ];
+
+      function buildCatalog() {
+        const root = document.getElementById('uikitCatalogRoot');
+        let total = 0, cT1 = 0, cT2 = 0, cT3 = 0, cT4 = 0;
+        uikitCatalog.forEach(sec => {
+          const secEl = document.createElement('div');
+          secEl.className = 'uikit-section';
+          secEl.innerHTML = `<h2 class="uikit-section-title">${sec.title}</h2>`;
+          const grid = document.createElement('div');
+          grid.className = 'uikit-grid'
+            + (sec.cols === 3 ? ' cols-3' : '')
+            + (sec.cols === 5 ? ' cols-5' : '')
+            + (sec.hero ? ' cols-4-hero' : '');
+          sec.items.forEach(item => {
+            total++;
+            if (item.tier === 'T1') cT1++;
+            if (item.tier === 'T2') cT2++;
+            if (item.tier === 'T3') cT3++;
+            if (item.tier === 'T4') cT4++;
+            const tierCls = 'tier-' + item.tier.toLowerCase();
+            const card = document.createElement('article');
+            card.className = 'asset-card';
+            card.innerHTML = `
+              <div class="asset-preview-box">
+                <span class="tier-badge ${tierCls}">${item.tierLabel}</span>
+                <img src="${item.path}" alt="${item.name}" loading="lazy" />
+              </div>
+              <div class="asset-meta">
+                <div class="asset-name">${item.name}</div>
+                <div class="asset-path">${item.path} · ${item.size}</div>
+                <div class="asset-desc">${item.desc}</div>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+          secEl.appendChild(grid);
+          root.appendChild(secEl);
+        });
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statT1').textContent = cT1;
+        document.getElementById('statT2').textContent = cT2;
+        document.getElementById('statT3').textContent = cT3;
+        document.getElementById('statT4').textContent = cT4;
+      }
+
+      buildCatalog();
+      applyLang(currentLang);
+      setView(initView);
+    })();
+  </script>
+</body>
+</html>

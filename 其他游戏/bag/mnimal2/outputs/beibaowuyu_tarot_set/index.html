@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《背包物语》miniMal 画风 · 9 张原创塔罗牌设计图鉴</title>
+  <style>
+    :root { --font-ui: 'HYZhongHei 197', 'HYZhongHei', 'Microsoft YaHei', 'SimHei', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse 85% 65% at 50% 18%, #262230 0%, #16141C 68%, #100E15 100%);
+      color: #F6F0E4;
+      font-family: var(--font-ui);
+      padding: 34px 48px 56px;
+    }
+    .wrap { max-width: 1760px; margin: 0 auto; }
+    .head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+      border-bottom: 2.5px solid #2F2B3B;
+    }
+    .head h1 { font-size: 32px; font-weight: 900; letter-spacing: 1.5px; }
+    .head h1 span { color: #F5BC3E; }
+    .head p { margin-top: 8px; font-size: 14.5px; color: #B5ADA0; }
+    .chips { display: flex; gap: 10px; }
+    .chip {
+      background: #221F2C;
+      border: 2.5px solid #141218;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #CFC7B8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip strong { color: #FFD35A; font-size: 18px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+    }
+    .slot-item {
+      background: #201D29;
+      border: 3.5px solid #141218;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.06), 0 10px 26px rgba(0,0,0,0.48);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .slot-item:hover { transform: translateY(-4px); border-color: #F5BC3E; }
+    .card-img {
+      width: 196px;
+      height: 294px;
+      flex: 0 0 196px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,0.62));
+    }
+    .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .meta-top { display: flex; align-items: center; gap: 9px; }
+    .roman {
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #2D293B;
+      border: 2px solid #141218;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      color: #FFD35A;
+    }
+    .name { font-size: 24px; font-weight: 900; color: #FAF4E6; }
+    .role {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #36254A;
+      border: 2px solid #141218;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #DFC2FF;
+    }
+    .effect {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #17151F;
+      border: 2px solid #121017;
+      font-size: 14px;
+      font-weight: 800;
+      color: #E6DDD0;
+      line-height: 1.5;
+    }
+    .file-tag {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      color: #8E879D;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <h1>《背包物语》<span>miniMal 原生画风 · 9 张塔罗牌设计</span></h1>
+        <p>严格遵循游戏原生 UI 炭黑粗圆描边、内切双线装饰框与 Q 版大眼角色体系制作（400×600 无损透明圆角 PNG，100% 离线原生风格统一）。</p>
+      </div>
+      <div class="chips">
+        <div class="chip"><span>首期套牌</span><strong>9 张</strong></div>
+        <div class="chip"><span>单卡规格</span><strong>400×600</strong></div>
+        <div class="chip"><span>画风匹配</span><strong>100% miniMal</strong></div>
+      </div>
+    </header>
+    <main class="grid">
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_01_fool.png" alt="0 · 愚者" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">0</span>
+              <span class="name">愚者</span>
+            </div>
+            <span class="role">随机增益 · 奇遇开局</span>
+            <div class="effect">永久：每轮齐射随机令 1 件武器伤害 ×2。</div>
+            <div class="file-tag">cards/tarot_01_fool.png · 400×600</div>
+          </div>
+        </article>
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_02_magician.png" alt="I · 魔术师" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">I</span>
+              <span class="name">魔术师</span>
+            </div>
+            <span class="role">奥术增幅 · 全武器强化</span>
+            <div class="effect">永久：全场每件武器基础伤害 +4。</div>
+            <div class="file-tag">cards/tarot_02_magician.png · 400×600</div>
+          </div>
+        </article>
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_03_chariot.png" alt="VII · 战车" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">VII</span>
+              <span class="name">战车</span>
+            </div>
+            <span class="role">重装冲锋 · 大武器增伤</span>
+            <div class="effect">永久：大型武器（占格 ≥3）伤害 +10。</div>
+            <div class="file-tag">cards/tarot_03_chariot.png · 400×600</div>
+          </div>
+        </article>
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_04_strength.png" alt="VIII · 力量" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">VIII</span>
+              <span class="name">力量</span>
+            </div>
+            <span class="role">狂战霸体 · 全场翻倍</span>
+            <div class="effect">永久：全场所有武器伤害 ×2。</div>
+            <div class="file-tag">cards/tarot_04_strength.png · 400×600</div>
+          </div>
+        </article>
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_05_hermit.png" alt="IX · 隐者" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">IX</span>
+              <span class="name">隐者</span>
+            </div>
+            <span class="role">炼金秘术 · 稀有强化</span>
+            <div class="effect">永久：稀有 / 史诗品质武器伤害 +8。</div>
+            <div class="file-tag">cards/tarot_05_hermit.png · 400×600</div>
+          </div>
+        </article>
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_06_wheel.png" alt="X · 命运之轮" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">X</span>
+              <span class="name">命运之轮</span>
+            </div>
+            <span class="role">幸运轮盘 · 小武器加护</span>
+            <div class="effect">永久：小型武器（占格 ≤2）伤害 +6。</div>
+            <div class="file-tag">cards/tarot_06_wheel.png · 400×600</div>
+          </div>
+        </article>
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_07_death.png" alt="XIII · 死神" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">XIII</span>
+              <span class="name">死神</span>
+            </div>
+            <span class="role">骸骨收割 · 终结重击</span>
+            <div class="effect">永久：背包中最后出手的武器伤害 ×2。</div>
+            <div class="file-tag">cards/tarot_07_death.png · 400×600</div>
+          </div>
+        </article>
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_08_devil.png" alt="XV · 恶魔" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">XV</span>
+              <span class="name">恶魔</span>
+            </div>
+            <span class="role">猩红契约 · 狂暴增伤</span>
+            <div class="effect">永久：背包内每多 1 件武器，全队额外 +2 伤害。</div>
+            <div class="file-tag">cards/tarot_08_devil.png · 400×600</div>
+          </div>
+        </article>
+      
+        <article class="slot-item">
+          <img class="card-img" src="cards/tarot_09_tower.png" alt="XVI · 高塔" />
+          <div class="meta">
+            <div class="meta-top">
+              <span class="roman">XVI</span>
+              <span class="name">高塔</span>
+            </div>
+            <span class="role">天雷破城 · 首击暴击</span>
+            <div class="effect">永久：每轮第 1 件出手的武器伤害 ×2.5。</div>
+            <div class="file-tag">cards/tarot_09_tower.png · 400×600</div>
+          </div>
+        </article>
+      
+    </main>
+  </div>
+</body>
+</html>

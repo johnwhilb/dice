@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4×4 武器占格工坊 · 极简粘贴版</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span class="off"></span></div>
+      <div>
+        <h1>4×4 武器占格工坊</h1>
+        <p>Ctrl+V 粘贴参考图 → 涂 4×4 格子 → 自动按 1, 2, 3… 编号保存</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <button type="button" class="btn btn-primary btn-mini" id="btnPasteClip" title="或直接按 Ctrl+V 粘贴">📋 粘贴图片 (Ctrl+V)</button>
+      <span class="chip" id="statusCount">已存 0 · 成品 0</span>
+      <button type="button" class="btn btn-subtle" id="btnExportJson">导出 JSON</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 左（主区）：纯净 4×4 交互涂格画布 -->
+    <section class="panel panel-canvas">
+      <div class="canvas-bar">
+        <div class="mode-group">
+          <button type="button" class="mode-btn is-active" id="btnPaint">✎ 涂画 4×4 占格</button>
+          <button type="button" class="mode-btn" id="btnMove">✥ 摆位参考图</button>
+        </div>
+        <div class="bar-actions">
+          <strong class="cell-summary" id="cellSummary">未涂格</strong>
+          <label class="toggle-inline">
+            <input type="checkbox" id="chkShowRef" checked />
+            <span>显示参考图</span>
+          </label>
+          <span class="angle-chip" id="angleChip" title="Shift+滚轮旋转参考图">0°</span>
+          <button type="button" class="btn btn-mini" id="btnRot45" title="顺时针旋转 45°">↻ 45°</button>
+          <button type="button" class="btn btn-mini" id="btnResetPose">居中归零</button>
+          <button type="button" class="btn btn-mini btn-danger" id="btnClear">清空</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="gridCanvas" width="560" height="560" aria-label="4乘4占格涂绘画布"></canvas>
+      </div>
+    </section>
+
+    <!-- 右：自动编号输出（无提示词、无说明栏） -->
+    <aside class="panel panel-out">
+      <div class="panel-head panel-head-row">
+        <h2>输出规范（自动编号）</h2>
+        <span class="slot-badge is-draft" id="currentSlotBadge">新建 #1</span>
+      </div>
+
+      <div class="out-scroll">
+        <div class="slot-paths">
+          <div><span>规范目录</span><code id="specDirPreview">specs/1/</code></div>
+          <div><span>成品目录</span><code id="genDirPreview">generated/1/</code></div>
+        </div>
+
+        <div class="pair-grid">
+          <div class="preview-card">
+            <div class="card-title">图 1 · 粘贴的参考图</div>
+            <div class="card-box checker">
+              <img id="previewRef" alt="等待粘贴参考图" hidden />
+              <span class="empty-tip" id="refEmptyTip">按 Ctrl+V 粘贴</span>
+            </div>
+          </div>
+          <div class="preview-card">
+            <div class="card-title">图 2 · 4×4 网格规范图</div>
+            <div class="card-box">
+              <img id="previewGrid" alt="4x4网格规范图" />
+            </div>
+          </div>
+        </div>
+
+        <div class="saved-box" id="savedBox" hidden>
+          <div class="saved-path" id="savedPath"></div>
+          <button type="button" class="btn btn-emerald btn-full" id="btnCopyCmd">
+            ❐ 复制发给 Codex 的一键指令
+          </button>
+        </div>
+      </div>
+
+      <div class="out-footer">
+        <button type="button" class="btn btn-primary btn-full" id="btnSave">
+          ★ 保存为编号 #<span id="saveSlotNum">1</span>（写入 specs/<span id="saveSlotDir">1</span>/）
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="studio.js"></script>
+</body>
+</html>

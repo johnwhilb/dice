@@ -1,6 +1,7 @@
 import type { Node } from "cc";
 import { ecs } from "db://oops-framework/libs/ecs/ECS";
 import { CCEntity } from "db://oops-framework/module/common/CCEntity";
+import { Platform } from "../../platForm/Platform";
 import { InitializeBll } from "./InitializeBll";
 import { InitialViewComp } from "./view/InitialViewComp";
 
@@ -12,6 +13,7 @@ import { InitialViewComp } from "./view/InitialViewComp";
 @ecs.register("Initialize")
 export class Initialize extends CCEntity {
     init() {
+        this.addChildSingleton(Platform);
         this.addBusinesss(InitializeBll);
     }
 

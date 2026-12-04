@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>背包物语 - 角色选择界面（精简独立游戏版）</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- 右上角精简预览切换条（不遮挡标题，?mode=capture 自动隐藏） -->
+  <nav class="preview-toolbar" aria-label="视图切换">
+    <button class="toolbar-btn active" data-view="screen">角色选择</button>
+    <button class="toolbar-btn" data-view="uikit">UIKit 拆件 (40)</button>
+  </nav>
+
+  <!-- ==================== 视图 A：1920×1080 极简三柱独立游戏角色选择界面 ==================== -->
+  <main class="screen-viewport">
+    <section class="game-stage" id="gameStage" aria-label="背包物语 角色选择界面">
+      <div class="stage-pattern" aria-hidden="true"></div>
+      <div class="stage-aura" id="stageAura" aria-hidden="true"></div>
+
+      <!-- 顶部简洁标题栏 -->
+      <header class="top-header">
+        <button class="back-btn" id="backMenuBtn" title="返回主菜单">
+          <img class="btn-bg-img" src="assets/extracted/btn_dark.png" alt="" />
+          <img class="back-arrow-icon" src="assets/extracted/icon_back.png" alt="" />
+          <span>返回</span>
+        </button>
+
+        <div class="header-center">
+          <img class="header-helm-icon" src="assets/extracted/icon_hero_helm.png" alt="" />
+          <h1 class="header-title">选择冒险职业</h1>
+        </div>
+
+        <img class="header-divider" src="assets/extracted/deco_wide_divider.png" alt="" />
+      </header>
+
+      <!-- 核心三柱等比并列展示舞台（战士 / 射手 / 法师，零冗余文字） -->
+      <div class="pillars-stage" id="pillarsStage" aria-label="三大职业卡片"></div>
+
+      <!-- 悬停任意背包道具时的干净浮窗（复刻 06_Inventory_Popup.png 气泡风格，默认隐藏零干扰） -->
+      <div class="item-tooltip" id="itemTooltip" role="tooltip">
+        <div class="tt-head">
+          <span class="tt-name" id="ttName">十字镐</span>
+          <div class="tt-badges">
+            <span class="tt-chip common" id="ttRarity">普通</span>
+            <span class="tt-chip dim" id="ttDim">5格 · 3×3</span>
+          </div>
+        </div>
+        <div class="tt-desc" id="ttDesc"></div>
+        <div class="tt-star" id="ttStar"></div>
+        <div class="tt-shape-preview" id="ttShapePreview"></div>
+      </div>
+
+      <!-- 底部极简居中操作栏 -->
+      <footer class="bottom-dock">
+        <button class="action-btn secondary" id="randomHeroBtn">
+          <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+          <div class="action-btn-inner">
+            <span>随机职业</span>
+          </div>
+        </button>
+
+        <button class="action-btn primary" id="confirmStartBtn">
+          <img class="btn-bg" src="assets/adapted/btn_gold.png" alt="" />
+          <div class="action-btn-inner">
+            <img class="cta-icon" src="assets/extracted/icon_backpack.png" alt="" />
+            <span class="cta-main">确认出征</span>
+          </div>
+        </button>
+
+        <div class="controls-legend" aria-hidden="true">
+          <span><kbd>← →</kbd>切换</span>
+          <span><kbd>Enter</kbd>出征</span>
+        </div>
+      </footer>
+
+      <!-- 确认出征过渡载入层 -->
+      <div class="launch-overlay" id="launchOverlay">
+        <img class="launch-hero-preview" id="launchHeroImg" src="assets/extracted/hero_warrior.png" alt="" />
+        <div class="launch-title" id="launchTitle">正在整备【战士】初始行囊...</div>
+        <div class="loading-bar-wrap">
+          <img class="loading-track-img" src="assets/extracted/prg_track.png" alt="" />
+          <div class="loading-fill-mask" id="launchFillMask">
+            <img class="loading-fill-img" src="assets/extracted/prg_fill.png" alt="" />
+          </div>
+          <div class="loading-label" id="launchProgressText">装载初始道具中... 35%</div>
+        </div>
+        <button class="action-btn secondary" id="cancelLaunchBtn" style="width:236px;height:68px;">
+          <img class="btn-bg" src="assets/extracted/btn_crimson.png" alt="" />
+          <div class="action-btn-inner"><span>返回重选</span></div>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 视图 B：UIKit 40 件真实素材拆件图鉴 ==================== -->
+  <section class="uikit-view" id="uikitView">
+    <div class="uikit-header">
+      <div>
+        <h1>《<span>背包物语</span>》角色选择界面 · 现有 UI 资产拆件图鉴</h1>
+        <p>100% 由原包透明图标与 PSD 无损切件拼装，零 AI 生图、零冗余废文件。</p>
+      </div>
+      <div class="uikit-stats">
+        <div class="stat-chip">资产总数<strong id="statTotal">0</strong></div>
+        <div class="stat-chip">T1 图标直接复用<strong id="statT1">0</strong></div>
+        <div class="stat-chip">T2 PSD无损提取<strong id="statT2">0</strong></div>
+        <div class="stat-chip">T3 统一精修<strong id="statT3">0</strong></div>
+      </div>
+    </div>
+    <div id="uikitCatalogRoot"></div>
+  </section>
+
+  <script src="../beibaowuyu_game/run.js"></script>
+  <script src="../beibaowuyu_game/weapons.js"></script>
+  <script>
+    (function () {
+      const stage = document.getElementById('gameStage');
+      const body = document.body;
+      const stageAura = document.getElementById('stageAura');
+      const tooltip = document.getElementById('itemTooltip');
+
+      const params = new URLSearchParams(window.location.search);
+      const isCapture = params.get('mode') === 'capture';
+      const initView = params.get('view') || 'screen';
+      const initHeroParam = params.get('hero') || 'archer';
+
+      if (isCapture) body.classList.add('capture-mode');
+
+      function fitStage() {
+        if (body.classList.contains('uikit-mode')) return;
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      const RARITY_LABEL = { common: '普通', uncommon: '精良', rare: '稀有', epic: '史诗' };
+
+      function buildStarterItems(heroId) {
+        return (WeaponCatalog.HERO_STARTERS[heroId] || []).map(st => {
+          const def = WeaponCatalog.BY_ID[st.id];
+          const rot = WeaponCatalog.normalizeRot(st.rot);
+          const dims = WeaponCatalog.getDims(def, rot);
+          return {
+            ...def,
+            col: st.col,
+            row: st.row,
+            rot,
+            rotW: dims.w,
+            rotH: dims.h,
+            desc: `基础伤害 ${def.dmg} · ${def.desc}`
+          };
+        });
+      }
+
+      const HEROES = [
+        {
+          id: 'warrior',
+          name: '战士',
+          accent: '#E37E32',
+          glow: 'rgba(227, 126, 50, 0.34)',
+          auraX: '21%',
+          sprite: 'assets/extracted/hero_warrior.png',
+          roleIcon: 'assets/extracted/role_warrior.png',
+          stats: { hp: '55', stam: '1.2/s', armor: '12' },
+          items: buildStarterItems('warrior')
+        },
+        {
+          id: 'archer',
+          name: '射手',
+          accent: '#42B05E',
+          glow: 'rgba(66, 176, 94, 0.34)',
+          auraX: '50%',
+          sprite: 'assets/extracted/hero_archer.png',
+          roleIcon: 'assets/extracted/role_archer.png',
+          stats: { hp: '45', stam: '1.4/s', armor: '4' },
+          items: buildStarterItems('archer')
+        },
+        {
+          id: 'mage',
+          name: '法师',
+          accent: '#955CF0',
+          glow: 'rgba(149, 92, 240, 0.36)',
+          auraX: '79%',
+          sprite: 'assets/extracted/hero_mage.png',
+          roleIcon: 'assets/extracted/role_mage.png',
+          stats: { hp: '40', stam: '1.1/s', armor: '8' },
+          items: buildStarterItems('mage')
+        }
+      ];
+
+      let selectedIdx = Math.max(0, HEROES.findIndex(h => h.id === initHeroParam));
+
+      // Tooltip 定位与实格占位高亮
+      function showItemTooltip(pillarEl, itemEl, item) {
+        const occCells = WeaponCatalog.getRotatedCells(item, item.rot);
+        const targetSet = new Set(occCells.map(([dc, dr]) => `${item.col + dc},${item.row + dr}`));
+        pillarEl.querySelectorAll('.bp-cell').forEach(cell => {
+          cell.classList.toggle('is-synergy-target', targetSet.has(`${cell.dataset.col},${cell.dataset.row}`));
+        });
+
+        document.getElementById('ttName').textContent = item.name;
+        const rEl = document.getElementById('ttRarity');
+        rEl.textContent = RARITY_LABEL[item.rarity];
+        rEl.className = `tt-chip ${item.rarity}`;
+        document.getElementById('ttDim').textContent = `${item.cellCount}格 · ${item.rotW}×${item.rotH}`;
+        document.getElementById('ttDesc').textContent = item.desc;
+        document.getElementById('ttStar').textContent = item.star;
+        const shapeEl = document.getElementById('ttShapePreview');
+        if (shapeEl) {
+          shapeEl.innerHTML = `<span>实格占位</span>${WeaponCatalog.renderMiniShapeHtml(item, item.rot, 10)}`;
+        }
+
+        // 计算道具在 1920x1080 舞台中的相对坐标
+        const stageRect = stage.getBoundingClientRect();
+        const itemRect = itemEl.getBoundingClientRect();
+        const scale = stageRect.width / 1920;
+        const cx = (itemRect.left + itemRect.width / 2 - stageRect.left) / scale;
+        const topY = (itemRect.top - stageRect.top) / scale;
+
+        const clampedX = Math.max(180, Math.min(1740, cx));
+        tooltip.style.left = clampedX + 'px';
+        tooltip.style.top = topY + 'px';
+        tooltip.classList.add('visible');
+      }
+
+      function hideItemTooltip(pillarEl) {
+        tooltip.classList.remove('visible');
+        if (pillarEl) {
+          pillarEl.querySelectorAll('.bp-cell').forEach(c => c.classList.remove('is-synergy-target'));
+        }
+      }
+
+      // 构建三柱角色展示舞台
+      function buildPillars() {
+        const root = document.getElementById('pillarsStage');
+        root.innerHTML = '';
+
+        HEROES.forEach((hero, hIdx) => {
+          const used = hero.items.reduce((s, it) => s + it.cellCount, 0);
+          const pillar = document.createElement('article');
+          pillar.className = 'hero-pillar' + (hIdx === selectedIdx ? ' selected' : '');
+          pillar.style.setProperty('--pillar-accent', hero.accent);
+          pillar.style.setProperty('--pillar-glow', hero.glow);
+          pillar.tabIndex = 0;
+
+          // 生成 4×3 空背包格
+          let cellsHtml = '';
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 4; c++) {
+              cellsHtml += `
+                <div class="bp-cell" data-col="${c}" data-row="${r}">
+                  <img class="cell-bg" src="assets/extracted/slot_backpack_empty.png" alt="" />
+                  <span class="syn-star">★</span>
+                </div>
+              `;
+            }
+          }
+
+          pillar.innerHTML = `
+            <img class="panel-bg-img" src="assets/extracted/panel_bg.png" alt="" />
+            <img class="panel-deco-img" src="assets/extracted/panel_deco.png" alt="" />
+            <span class="pillar-top-bar"></span>
+            <img class="pillar-check" src="assets/extracted/badge_check.png" alt="已选择" />
+
+            <div class="pillar-inner">
+              <!-- 1. 职业名牌横幅 -->
+              <div class="pillar-ribbon">
+                <img class="ribbon-bg" src="assets/extracted/hero_name_ribbon.png" alt="" />
+                <img class="role-icon" src="${hero.roleIcon}" alt="" />
+                <span class="class-title">${hero.name}</span>
+              </div>
+
+              <!-- 2. Q版英雄立绘聚光台 -->
+              <div class="pillar-stage">
+                <img class="pillar-spotlight" src="assets/extracted/fx_spotlight.png" alt="" />
+                <div class="pillar-floor-glow"></div>
+                <img class="pillar-sparkle" src="assets/extracted/fx_sparkle.png" style="left:66px;top:30px;--d:0s;" alt="" />
+                <img class="pillar-sparkle" src="assets/extracted/fx_sparkle.png" style="right:62px;top:52px;width:30px;height:30px;--d:0.8s;" alt="" />
+                <img class="pillar-sparkle" src="assets/extracted/fx_sparkle.png" style="right:90px;bottom:40px;width:26px;height:26px;--d:1.4s;" alt="" />
+                <img class="pillar-hero-img" src="${hero.sprite}" alt="${hero.name}" />
+              </div>
+
+              <!-- 3. 精简核心三维属性 -->
+              <div class="pillar-stats">
+                <div class="stat-pill">
+                  <img src="assets/extracted/stat_hp.png" alt="生命" />
+                  <div class="stat-pill-copy">
+                    <span class="stat-pill-lbl">生命</span>
+                    <span class="stat-pill-val">${hero.stats.hp}</span>
+                  </div>
+                </div>
+                <div class="stat-pill">
+                  <img src="assets/extracted/stat_atk.png" alt="耐力" />
+                  <div class="stat-pill-copy">
+                    <span class="stat-pill-lbl">耐力</span>
+                    <span class="stat-pill-val">${hero.stats.stam}</span>
+                  </div>
+                </div>
+                <div class="stat-pill">
+                  <img src="assets/extracted/stat_def.png" alt="护甲" />
+                  <div class="stat-pill-copy">
+                    <span class="stat-pill-lbl">护甲</span>
+                    <span class="stat-pill-val">${hero.stats.armor}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. 初始 4×3 背包布局（含 3 件初始道具，悬停显示详情与★星格） -->
+              <div class="pillar-bag-shell">
+                <div class="bag-shell-head">
+                  <div class="bag-head-left">
+                    <img src="assets/extracted/icon_backpack.png" alt="" />
+                    <span>初始行囊</span>
+                  </div>
+                  <span class="bag-cap-chip">${used} / 12 格</span>
+                </div>
+                <div class="bp-grid-canvas">
+                  <div class="bp-empty-cells">${cellsHtml}</div>
+                  <div class="bp-items-layer"></div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          // 放置 3 件初始实格异形武器（cell=84px, gap=10px -> step=94px，无背景填充矩形）
+          const itemsLayer = pillar.querySelector('.bp-items-layer');
+          hero.items.forEach(it => {
+            const cell = 84, gap = 10, step = 94;
+            const left = it.col * step;
+            const top = it.row * step;
+            const width = it.rotW * cell + (it.rotW - 1) * gap;
+            const height = it.rotH * cell + (it.rotH - 1) * gap;
+            const occCells = WeaponCatalog.getRotatedCells(it, it.rot);
+            const anchors = WeaponCatalog.getBadgeAnchors(it, it.rot);
+            const occHtml = occCells.map(([dc, dr]) =>
+              `<div class="bp-occ-cell" style="left:${dc * step}px;top:${dr * step}px;width:${cell}px;height:${cell}px;"></div>`
+            ).join('');
+            const dimLeft = anchors.dmgCell[0] * step + cell - 4;
+            const dimTop  = anchors.dmgCell[1] * step + cell - 4;
+
+            const itemEl = document.createElement('div');
+            itemEl.className = `bp-placed-item rarity-${it.rarity}`;
+            itemEl.style.left = left + 'px';
+            itemEl.style.top = top + 'px';
+            itemEl.style.width = width + 'px';
+            itemEl.style.height = height + 'px';
+            itemEl.innerHTML = `
+              <div class="bp-occ-cells">${occHtml}</div>
+              <img class="bp-item-sprite" src="${it.icon}" alt="${it.name}"
+                   style="width:${it.w * step}px;height:${it.h * step}px;--weapon-rot:${it.rot * 90}deg;" />
+              <span class="bp-item-dim" style="left:${dimLeft}px;top:${dimTop}px;">${it.cellCount}格</span>
+            `;
+            itemEl.addEventListener('mouseenter', () => showItemTooltip(pillar, itemEl, it));
+            itemEl.addEventListener('mouseleave', () => hideItemTooltip(pillar));
+            itemEl.addEventListener('click', e => {
+              e.stopPropagation();
+              selectHero(hIdx);
+              showItemTooltip(pillar, itemEl, it);
+            });
+            itemsLayer.appendChild(itemEl);
+          });
+
+          pillar.addEventListener('click', () => selectHero(hIdx));
+          root.appendChild(pillar);
+        });
+      }
+
+      function selectHero(idx) {
+        selectedIdx = (idx + HEROES.length) % HEROES.length;
+        const hero = HEROES[selectedIdx];
+        document.querySelectorAll('.hero-pillar').forEach((p, i) => {
+          p.classList.toggle('selected', i === selectedIdx);
+        });
+        stageAura.style.left = hero.auraX;
+        document.documentElement.style.setProperty('--accent-glow', hero.glow);
+      }
+
+      // 按钮交互
+      document.getElementById('randomHeroBtn').addEventListener('click', () => {
+        const others = HEROES.map((_, i) => i).filter(i => i !== selectedIdx);
+        selectHero(others[Math.floor(Math.random() * others.length)]);
+      });
+
+      document.getElementById('backMenuBtn').addEventListener('click', () => {
+        if (Adventure.enabled) Adventure.go('title');
+        else window.location.href = '../beibaowuyu_title_16x9/index.html';
+      });
+
+      // 确认出征加载层
+      let launchTimer = null;
+      const launchOverlay = document.getElementById('launchOverlay');
+      const launchFillMask = document.getElementById('launchFillMask');
+      const launchProgressText = document.getElementById('launchProgressText');
+
+      document.getElementById('confirmStartBtn').addEventListener('click', () => {
+        const hero = HEROES[selectedIdx];
+        document.getElementById('launchHeroImg').src = hero.sprite;
+        document.getElementById('launchTitle').textContent = `正在整备【${hero.name}】初始行囊...`;
+        launchOverlay.classList.add('open');
+        let pct = 18;
+        launchFillMask.style.width = pct + '%';
+        launchProgressText.textContent = `装载 3 件初始道具... ${pct}%`;
+        clearInterval(launchTimer);
+        launchTimer = setInterval(() => {
+          pct = Math.min(100, pct + Math.floor(Math.random() * 16 + 10));
+          launchFillMask.style.width = pct + '%';
+          launchProgressText.textContent = pct >= 100
+            ? `准备就绪！即将进入《背包物语》第 1 回合`
+            : `装载 3 件初始道具... ${pct}%`;
+          if (pct >= 100) {
+            clearInterval(launchTimer);
+            launchTimer = setTimeout(() => {
+              if (Adventure.enabled) {
+                Adventure.start(hero.id, params.get('difficulty'));
+                Adventure.go('map');
+              } else window.location.href = `../beibaowuyu_map_16x9/index.html?hero=${hero.id}`;
+            }, 380);
+          }
+        }, 230);
+      });
+
+      document.getElementById('cancelLaunchBtn').addEventListener('click', () => {
+        clearInterval(launchTimer);
+        launchOverlay.classList.remove('open');
+      });
+
+      // 键盘操作
+      window.addEventListener('keydown', e => {
+        if (body.classList.contains('uikit-mode')) return;
+        if (launchOverlay.classList.contains('open')) {
+          if (e.key === 'Escape') { clearInterval(launchTimer); launchOverlay.classList.remove('open'); }
+          return;
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); selectHero(selectedIdx - 1); }
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); selectHero(selectedIdx + 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); document.getElementById('confirmStartBtn').click(); }
+      });
+
+      // 视图切换
+      function setView(view) {
+        document.querySelectorAll('.toolbar-btn[data-view]').forEach(b => {
+          b.classList.toggle('active', b.dataset.view === view);
+        });
+        if (view === 'uikit') body.classList.add('uikit-mode');
+        else { body.classList.remove('uikit-mode'); fitStage(); }
+      }
+      document.querySelectorAll('.toolbar-btn[data-view]').forEach(b => {
+        b.addEventListener('click', () => setView(b.dataset.view));
+      });
+
+      // ==================== UIKit 40 件拆件图鉴 ====================
+      const uikitCatalog = [
+        {
+          title: '三大职业 Q 版立绘与职业徽章（战士 / 射手 / 法师）',
+          cols: 3,
+          items: [
+            { name: '战士立绘', path: 'assets/extracted/hero_warrior.png', size: '109×155 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 6。' },
+            { name: '射手立绘', path: 'assets/extracted/hero_archer.png', size: '103×127 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 5。' },
+            { name: '法师立绘', path: 'assets/extracted/hero_mage.png', size: '146×142 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '04_Play_Type1.psd epic_6 合层。' },
+            { name: '战士徽章', path: 'assets/extracted/role_warrior.png', size: '44×44 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_List.psd 剑形角标。' },
+            { name: '射手徽章', path: 'assets/extracted/role_archer.png', size: '44×44 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_List.psd 弓箭角标。' },
+            { name: '法师徽章', path: 'assets/extracted/role_mage.png', size: '44×44 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_List.psd 巫师帽角标。' }
+          ]
+        },
+        {
+          title: `武器图鉴（${WeaponCatalog.LIST.length} 件）`,
+          cols: 4,
+          items: WeaponCatalog.LIST.map(w => ({
+            name: `${w.name} (${w.size})`,
+            path: w.icon,
+            size: `${w.pngSize} PNG`,
+            tier: 'T3',
+            tierLabel: 'T3 实格武器',
+            desc: `${RARITY_LABEL[w.rarity]} · 基础伤害 ${w.dmg} · 实占 ${w.cellCount} 格。`
+          }))
+        },
+        {
+          title: '背包格子、9-Slice 品质槽框与选中标记',
+          cols: 4,
+          items: [
+            { name: '背包空位凹槽', path: 'assets/extracted/slot_backpack_empty.png', size: '150×150 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '06_Inventory_Popup.psd Layer 68。' },
+            { name: '道具金光悬停框', path: 'assets/extracted/slot_backpack_glow.png', size: '174×174 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '06_Inventory_Popup.psd Layer 11。' },
+            { name: '普通品质切角槽', path: 'assets/extracted/slot_common.png', size: '189×189 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_Equipment.psd。' },
+            { name: '精良品质切角槽', path: 'assets/extracted/slot_uncommon.png', size: '189×189 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_Equipment.psd。' },
+            { name: '稀有品质切角槽', path: 'assets/extracted/slot_rare.png', size: '189×189 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_Equipment.psd。' },
+            { name: '史诗品质切角槽', path: 'assets/extracted/slot_epic.png', size: '189×189 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_Equipment.psd。' },
+            { name: '选中绿色对勾', path: 'assets/extracted/badge_check.png', size: '64×60 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_List.psd Layer 37。' },
+            { name: '冒险皮质背包图标', path: 'assets/extracted/icon_backpack.png', size: '94×87 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '03_Lobby_Default.psd Layer 80。' }
+          ]
+        },
+        {
+          title: '面板容器、丝带横幅、按钮与特效件',
+          cols: 4,
+          items: [
+            { name: '深炭主面板框', path: 'assets/extracted/panel_bg.png', size: '855×748 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login_Popup.psd Layer 4。' },
+            { name: '面板暖灰内描边', path: 'assets/extracted/panel_deco.png', size: '815×705 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login_Popup.psd Layer 5。' },
+            { name: '职业燕尾名牌横幅', path: 'assets/extracted/hero_name_ribbon.png', size: '653×115 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '13_Rewards_NewChatacter.psd。' },
+            { name: '暖棕宽幅分割线', path: 'assets/extracted/deco_wide_divider.png', size: '952×31 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_List.psd Layer 195。' },
+            { name: '琥珀金确认出征按钮', path: 'assets/adapted/btn_gold.png', size: '361×127 PNG', tier: 'T3', tierLabel: 'T3 统一精修', desc: '主确认按钮底板。' },
+            { name: '深炭次级功能按钮', path: 'assets/extracted/btn_dark.png', size: '551×107 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login.psd Layer 33。' },
+            { name: '酒红返回按钮', path: 'assets/extracted/btn_crimson.png', size: '361×127 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Login_Popup.psd Layer 8。' },
+            { name: '背景兵器底纹图', path: 'assets/extracted/bg_pattern_tile.png', size: '276×263 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '13_Rewards_NewChatacter.psd Layer 2。' }
+          ]
+        },
+        {
+          title: '三维属性图标、返回与载入特效件',
+          cols: 3,
+          items: [
+            { name: '生命心形图标', path: 'assets/extracted/stat_hp.png', size: '77×66 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_Detail.psd Layer 134。' },
+            { name: '耐力战剑图标', path: 'assets/extracted/stat_atk.png', size: '70×69 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_Detail.psd Layer 128。' },
+            { name: '护甲金盾图标', path: 'assets/extracted/stat_def.png', size: '69×70 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_Detail.psd Layer 140。' },
+            { name: '英雄头盔标题图标', path: 'assets/extracted/icon_hero_helm.png', size: '76×79 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_List.psd Layer 198。' },
+            { name: '返回箭头图标', path: 'assets/extracted/icon_back.png', size: '57×80 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '07_Character_Hero_Detail.psd Layer 147。' },
+            { name: '角色聚光光束', path: 'assets/extracted/fx_spotlight.png', size: '522×531 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '13_Rewards_NewChatacter.psd Layer 44。' },
+            { name: '四角星光粒子', path: 'assets/extracted/fx_sparkle.png', size: '104×104 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '13_Rewards_NewChatacter.psd Layer 52。' },
+            { name: '载入进度条轨道', path: 'assets/extracted/prg_track.png', size: '997×49 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Loading.psd Layer 21。' },
+            { name: '载入进度条填充条', path: 'assets/extracted/prg_fill.png', size: '528×41 PNG', tier: 'T2', tierLabel: 'T2 PSD无损提取', desc: '01_Title_Loading.psd Layer 22。' }
+          ]
+        }
+      ];
+
+      function buildCatalog() {
+        const root = document.getElementById('uikitCatalogRoot');
+        let total = 0, cT1 = 0, cT2 = 0, cT3 = 0;
+        uikitCatalog.forEach(sec => {
+          const secEl = document.createElement('div');
+          secEl.className = 'uikit-section';
+          secEl.innerHTML = `<h2 class="uikit-section-title">${sec.title}</h2>`;
+          const grid = document.createElement('div');
+          grid.className = 'uikit-grid' + (sec.cols === 3 ? ' cols-3' : (sec.cols === 4 ? ' cols-4' : ''));
+          sec.items.forEach(item => {
+            total++;
+            if (item.tier === 'T1') cT1++;
+            if (item.tier === 'T2') cT2++;
+            if (item.tier === 'T3') cT3++;
+            const card = document.createElement('article');
+            card.className = 'asset-card';
+            card.innerHTML = `
+              <div class="asset-preview-box">
+                <span class="tier-badge tier-${item.tier.toLowerCase()}">${item.tierLabel}</span>
+                <img src="${item.path}" alt="${item.name}" loading="lazy" />
+              </div>
+              <div class="asset-meta">
+                <div class="asset-name">${item.name}</div>
+                <div class="asset-path">${item.path} · ${item.size}</div>
+                <div class="asset-desc">${item.desc}</div>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+          secEl.appendChild(grid);
+          root.appendChild(secEl);
+        });
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statT1').textContent = cT1;
+        document.getElementById('statT2').textContent = cT2;
+        document.getElementById('statT3').textContent = cT3;
+      }
+
+      buildPillars();
+      selectHero(selectedIdx);
+      buildCatalog();
+      setView(initView);
+    })();
+  </script>
+</body>
+</html>

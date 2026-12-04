@@ -1,0 +1,297 @@
+/* Shared by the map shop and standalone shop. Positions use the 1920×1080 stage. */
+.shop-bg-img { filter: none; }
+.shop-ambient-vignette { opacity: 0.34; }
+
+.shop-wall-mount {
+  width: var(--weapon-width);
+  height: calc(var(--weapon-height) + 34px);
+  transform: translateX(-50%);
+  justify-content: flex-start;
+}
+
+.shop-wall-mount.slot-0 {
+  left: 498px;
+  top: 170px;
+  --weapon-width: 254px;
+  --weapon-height: 215px;
+  --display-tilt: -7deg;
+  --price-tilt: -4deg;
+}
+
+.shop-wall-mount.slot-1 {
+  left: 926px;
+  top: 112px;
+  --weapon-width: 342px;
+  --weapon-height: 267px;
+  --display-tilt: 29deg;
+  --price-tilt: 2deg;
+}
+
+.shop-wall-mount.slot-2 {
+  left: 1425px;
+  top: 150px;
+  --weapon-width: 266px;
+  --weapon-height: 230px;
+  --display-tilt: 11deg;
+  --price-tilt: -3deg;
+}
+
+.shop-wall-mount.slot-3 {
+  left: 721px;
+  top: 381px;
+  --weapon-width: 258px;
+  --weapon-height: 205px;
+  --display-tilt: -15deg;
+  --price-tilt: 3deg;
+}
+
+.shop-wall-mount.slot-4 {
+  left: 1174px;
+  top: 367px;
+  --weapon-width: 265px;
+  --weapon-height: 211px;
+  --display-tilt: 26deg;
+  --price-tilt: -2deg;
+}
+
+.shop-weapon-display {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--weapon-height);
+  flex: none;
+}
+
+.shop-weapon-display::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: 69px;
+  height: 16px;
+  translate: -50% -50%;
+  rotate: var(--display-tilt);
+  border: 2px solid #3d2419;
+  border-radius: 7px;
+  background: #8c613e;
+  box-shadow: 0 3px 3px #29170f99;
+}
+
+.shop-hung-weapon {
+  width: calc(var(--weapon-width) - 20px);
+  height: calc(var(--weapon-height) - 22px);
+  margin: 0;
+  filter: drop-shadow(5px 10px 4px #2b180f9e);
+}
+
+.shop-wall-mount .shop-price-plate { margin-top: -13px; }
+
+.shop-floor-actions {
+  position: absolute;
+  left: 56px;
+  bottom: 53px;
+  z-index: 21;
+  width: 385px;
+}
+
+.shop-merchant-anchor {
+  left: 101px;
+  bottom: 140px;
+  width: 334px;
+  height: 387px;
+}
+
+.shop-merchant-anchor::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  bottom: 1px;
+  width: 226px;
+  height: 28px;
+  border-radius: 50%;
+  background: #21150f81;
+  filter: blur(5px);
+}
+
+.shop-merchant-img.pose-idle {
+  height: 380px;
+  transform: translateX(-50%);
+  animation: none;
+}
+
+.shop-merchant-anchor.is-cheering .shop-merchant-img.pose-idle {
+  opacity: 1;
+  animation: merchantCheerBounce 0.65s cubic-bezier(0.2, 1.32, 0.36, 1);
+}
+
+.shop-merchant-anchor.is-broke .shop-merchant-img.pose-idle {
+  animation: shopMerchantShake 0.42s ease;
+}
+
+@keyframes shopMerchantShake {
+  0%, 100% { transform: translateX(-50%); }
+  25%, 75% { transform: translateX(calc(-50% - 7px)); }
+  50% { transform: translateX(calc(-50% + 7px)); }
+}
+
+.shop-speech-bubble { left: 291px; top: 501px; }
+
+.shop-display-shelves {
+  position: absolute;
+  top: 617px;
+  left: 445px;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 452px 586px;
+  gap: 55px;
+  pointer-events: none;
+}
+
+.shop-display-shelves > section {
+  height: 254px;
+  padding: 9px 4px 0;
+  justify-content: flex-start;
+  pointer-events: auto;
+}
+
+.shop-shelf-title {
+  position: relative;
+  height: 28px;
+  margin: 0 0 8px;
+  flex: none;
+  color: #fff1d2;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-align: center;
+  -webkit-text-stroke: 4px #352016;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #352016;
+}
+
+.shop-shelf-edge {
+  position: absolute;
+  top: 188px;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 27px;
+  pointer-events: none;
+  filter: brightness(1.15) drop-shadow(0 5px 2px #27170f99);
+}
+
+.shop-runes-row,
+.shop-items-row {
+  gap: 0;
+  height: 202px;
+}
+
+.shop-runes-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shop-items-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.shop-rune-pedestal-btn,
+.shop-item-pedestal-btn {
+  --display-tilt: -13deg;
+  --price-tilt: 2deg;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 0;
+}
+
+.shop-rune-pedestal-btn:nth-child(even),
+.shop-item-pedestal-btn:nth-child(even) {
+  --display-tilt: 9deg;
+  --price-tilt: -3deg;
+}
+
+.shop-item-pedestal-btn:nth-child(3) { --display-tilt: -21deg; }
+.shop-rune-pedestal-btn:nth-child(3) { --display-tilt: -7deg; }
+
+.shop-rune-stone-img,
+.shop-item-art-img {
+  flex: none;
+  width: 146px;
+  height: 143px;
+  margin: 7px 0 0;
+  filter: drop-shadow(3px 6px 3px #241309b8);
+}
+
+.shop-rune-stone-img { width: 136px; }
+
+.shop-hung-weapon,
+.shop-rune-stone-img,
+.shop-item-art-img { transform: rotate(var(--display-tilt)); }
+
+.shop-wall-mount:is(:hover, :focus-visible, .is-hover-demo):not(.is-sold) .shop-hung-weapon,
+.shop-rune-pedestal-btn:is(:hover, :focus-visible):not(.is-sold) .shop-rune-stone-img,
+.shop-item-pedestal-btn:is(:hover, :focus-visible):not(.is-sold) .shop-item-art-img {
+  transform: translateY(-5px) rotate(var(--display-tilt)) scale(1.08);
+  filter: drop-shadow(3px 8px 4px #241309bf) brightness(1.13);
+}
+
+.shop-display-shelves .shop-price-plate { margin-top: 15px; }
+
+.shop-overlay .shop-price-plate {
+  --tag-paper: #f0d499;
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 77px;
+  height: 32px;
+  flex: none;
+  rotate: var(--price-tilt);
+  filter: drop-shadow(0 3px 0 #41291b) drop-shadow(0 3px 3px #26170f80);
+}
+
+.shop-overlay .shop-price-plate::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: radial-gradient(circle at 7px 6px, #8e6946 1.4px, transparent 2px), var(--tag-paper);
+  clip-path: polygon(3% 6%, 95% 1%, 100% 82%, 94% 100%, 2% 94%, 0 25%);
+}
+
+.shop-overlay .shop-price-plate.is-unaffordable { --tag-paper: #e5a699; }
+.shop-overlay .shop-price-plate.is-sold { --tag-paper: #c5b5a5; }
+
+.shop-overlay :is(.shop-wall-mount, .shop-rune-pedestal-btn, .shop-item-pedestal-btn):is(:hover, :focus-visible, .is-hover-demo) .shop-price-plate:not(.is-sold, .is-unaffordable) {
+  --tag-paper: #ffe8ad;
+}
+
+.shop-overlay .shop-price-plate .price-coin {
+  position: relative;
+  width: 15px;
+  height: 15px;
+}
+
+.shop-overlay .shop-price-plate .price-val {
+  position: relative;
+  color: #3b251a;
+  font-family: var(--font-en);
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.shop-overlay .shop-price-plate.is-sold .price-val {
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+
+.shop-overlay :is(.shop-wall-mount, .shop-rune-pedestal-btn, .shop-item-pedestal-btn):focus-visible .shop-price-plate {
+  outline: 2px solid #fff1ad;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.shop-display-shelves .shop-rune-swap-drawer {
+  inset: 9px -59px auto;
+  min-height: 232px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-merchant-anchor:is(.is-cheering, .is-broke) .shop-merchant-img.pose-idle { animation: none; }
+}

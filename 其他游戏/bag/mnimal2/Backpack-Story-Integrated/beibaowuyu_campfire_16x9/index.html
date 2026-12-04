@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《背包物语》营地篝火 · 极简双选择（9分全实图 UIKit 版）</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body class="view-screen">
+  <!-- 右下角轻量双视图切换条（?mode=capture 自动隐藏） -->
+  <div class="preview-toolbar" id="previewToolbar" role="toolbar" aria-label="视图切换">
+    <button class="toolbar-btn active" id="btnViewScreen" type="button">营地篝火 (1920×1080)</button>
+    <button class="toolbar-btn" id="btnViewUikit" type="button">UIKit 拆件图鉴</button>
+  </div>
+
+  <!-- ================= 视图 A：16:9 极简双选择营地篝火界面 ================= -->
+  <main class="screen-viewport" id="screenViewport">
+    <section class="game-stage" id="gameStage" aria-label="背包物语 营地篝火双选择界面">
+      <!-- 1. 游戏原生宝箱界面同款武器暗纹背景 + 柔和暖光 -->
+      <div class="camp-pattern-bg" aria-hidden="true"></div>
+      <div class="camp-vignette-layer" aria-hidden="true"></div>
+      <div class="camp-focus-glow" aria-hidden="true"></div>
+
+      <!-- 原生微光粒子点缀（与宝箱界面同源） -->
+      <img class="ambient-spark sp1" src="assets/extracted/chest_sparkle_diamond.png" alt="" />
+      <img class="ambient-spark sp2" src="assets/extracted/chest_sparkle_star.png" alt="" />
+      <img class="ambient-spark sp3" src="assets/extracted/chest_sparkle_star.png" alt="" />
+      <img class="ambient-spark sp4" src="assets/extracted/chest_sparkle_diamond.png" alt="" />
+
+      <!-- 2. 顶部极简 HUD（完全对齐战斗界面与宝箱界面） -->
+      <header class="camp-top-bar">
+        <div class="camp-top-left">
+          <button class="hud-btn" id="btnBackMap" type="button" title="返回冒险地图">
+            <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+            <span class="btn-content">
+              <img class="btn-icon-back" src="assets/extracted/icon_back.png" alt="" />
+              <span>返回地图</span>
+            </span>
+          </button>
+
+          <div class="gold-pill" title="当前金币">
+            <img class="pill-bg" src="assets/extracted/hud_currency_bg.png" alt="" />
+            <img class="gold-icon" src="assets/extracted/icon_gold.png" alt="金币" />
+            <strong id="hudGoldVal">200</strong>
+          </div>
+        </div>
+
+        <div class="camp-top-right">
+          <button class="hud-btn" id="btnOpenBag" type="button" title="查看行囊武器">
+            <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+            <span class="btn-content">
+              <img class="btn-icon-bag" src="assets/extracted/icon_backpack.png" alt="" />
+              <span>行囊</span>
+              <em class="bag-count-badge" id="hudBagCount">5</em>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 顶部居中官方折角丝带（1:1 对齐宝箱界面） -->
+      <div class="camp-ribbon-header" aria-hidden="true">
+        <img src="assets/extracted/chest_reward_ribbon.png" alt="" />
+        <span id="campRibbonTitle">营地篝火</span>
+      </div>
+
+      <!-- 3. 中央极简双选择舞台（左侧原生画风篝火 + 右侧原生画风铁砧 + 100% 游戏原生 UI 库） -->
+      <section class="dual-choice-stage" aria-label="营地二选一行动">
+        <!-- 左选项：营地篝火（回复生命） -->
+        <button class="choice-option opt-rest" id="btnOptRest" type="button" aria-label="回复 15 点生命">
+          <div class="option-art-stage">
+            <div class="option-floor-shadow"></div>
+            <img class="option-back-aura" src="assets/extracted/fx_glow_crimson.png" alt="" />
+            <div class="camp-fire-flicker" aria-hidden="true"></div>
+            <img class="option-art-img" src="assets/generated/option_campfire_prop.png" alt="营地篝火" />
+            <img class="option-check-badge" src="assets/extracted/badge_check.png" alt="已选择" />
+          </div>
+
+          <div class="option-status-slot">
+            <div class="native-stat-bar is-hp" title="当前生命值">
+              <img class="native-stat-track" src="assets/extracted/prg_track.png" alt="" />
+              <div class="native-hp-inner">
+                <div class="native-hp-preview" id="hpBarPreview"></div>
+                <div class="native-hp-fill" id="hpBarFill">
+                  <img src="assets/extracted/prg_hp_red.png" alt="" />
+                </div>
+              </div>
+              <img class="native-stat-icon" src="assets/extracted/icon_hp.png" alt="生命" />
+              <span class="native-stat-text" id="hpBarText">30 / 45</span>
+            </div>
+          </div>
+
+          <div class="native-choice-btn">
+            <img class="native-choice-btn-bg" src="assets/extracted/btn_crimson.png" alt="" />
+            <span class="option-label-main" id="restPlateMain">回复 <strong>15</strong> 点生命</span>
+            <span class="option-label-sub" id="restPlateSub">篝火休整 · 恢复生命</span>
+          </div>
+        </button>
+
+        <!-- 右选项：锻造铁砧（强化武器） -->
+        <button class="choice-option opt-forge" id="btnOptForge" type="button" aria-label="强化 1 件武器">
+          <div class="option-art-stage">
+            <div class="option-floor-shadow"></div>
+            <img class="option-back-aura" src="assets/extracted/fx_glow_gold.png" alt="" />
+            <img class="option-art-img" src="assets/generated/option_anvil_prop.png" alt="锻造铁砧" />
+            <img class="option-check-badge" src="assets/extracted/badge_check.png" alt="已选择" />
+          </div>
+
+          <div class="option-status-slot">
+            <div class="native-stat-bar is-forge" id="forgeCountPill" title="行囊中可强化武器数">
+              <img class="native-stat-track" src="assets/extracted/prg_track.png" alt="" />
+              <img class="native-stat-icon" src="assets/extracted/icon_atk.png" alt="攻击" />
+              <span class="native-stat-text">可强化 <em id="forgeAvailCount">5</em> 件武器</span>
+            </div>
+          </div>
+
+          <div class="native-choice-btn">
+            <img class="native-choice-btn-bg" src="assets/adapted/btn_gold.png" alt="" />
+            <span class="option-label-main" id="forgePlateMain">强化 <strong>1</strong> 件武器</span>
+            <span class="option-label-sub" id="forgePlateSub">铁砧锻造 · 永久提升伤害</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- 4. 底部极简提示与完成主按钮（对齐宝箱界面） -->
+      <footer class="camp-footer">
+        <div class="camp-touch-hint" id="campTouchHint">点击选择一项营地行动</div>
+        <div class="camp-done-actions" id="campDoneActions">
+          <button class="cta-btn" id="btnProceedMap" type="button">
+            <img class="btn-bg" src="assets/adapted/btn_gold.png" alt="" />
+            <span>收下并返回地图</span>
+          </button>
+          <button class="cta-btn is-secondary" id="btnResetDemo" type="button" title="重置体验另一选项">
+            <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+            <span>再试一次</span>
+          </button>
+        </div>
+      </footer>
+
+      <!-- 5. 飘字与星芒动效层 -->
+      <div class="camp-float-layer" id="campFloatLayer" aria-hidden="true"></div>
+
+      <!-- 6. 强化武器选择弹窗（沿用官方 PSD 面板与品阶槽框） -->
+      <div class="modal-backdrop" id="forgeModalBackdrop" aria-hidden="true">
+        <div class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="forgeModalTitle">
+          <img class="modal-panel-bg" src="assets/extracted/panel_bg.png" alt="" />
+          <img class="modal-panel-deco" src="assets/extracted/panel_deco.png" alt="" />
+          <button class="modal-close-btn" id="forgeCloseBtn" type="button" title="关闭">
+            <img src="assets/extracted/btn_close.png" alt="关闭" />
+          </button>
+          <div class="modal-ribbon">
+            <img class="modal-ribbon-bg" src="assets/extracted/panel_ribbon.png" alt="" />
+            <img class="modal-ribbon-icon" src="assets/extracted/icon_atk.png" alt="" />
+            <h2 class="modal-ribbon-title" id="forgeModalTitle">选择要强化的武器</h2>
+          </div>
+          <div class="modal-body">
+            <div class="forge-weapon-strip" id="forgeWeaponStrip"></div>
+            <div class="forge-compare-row" id="forgeCompareRow"></div>
+            <div class="forge-modal-actions">
+              <button class="cta-btn" id="btnConfirmForge" type="button">
+                <img class="btn-bg" src="assets/adapted/btn_gold.png" alt="" />
+                <span>确认强化</span>
+              </button>
+              <button class="cta-btn is-secondary" id="btnCancelForge" type="button">
+                <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+                <span>返回</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. 行囊查看弹窗 -->
+      <div class="modal-backdrop" id="bagModalBackdrop" aria-hidden="true">
+        <div class="studio-modal is-compact" role="dialog" aria-modal="true" aria-labelledby="bagModalTitle">
+          <img class="modal-panel-bg" src="assets/extracted/panel_bg.png" alt="" />
+          <img class="modal-panel-deco" src="assets/extracted/panel_deco.png" alt="" />
+          <button class="modal-close-btn" id="bagCloseBtn" type="button" title="关闭">
+            <img src="assets/extracted/btn_close.png" alt="关闭" />
+          </button>
+          <div class="modal-ribbon">
+            <img class="modal-ribbon-bg" src="assets/extracted/panel_ribbon.png" alt="" />
+            <img class="modal-ribbon-icon" src="assets/extracted/icon_backpack.png" alt="" />
+            <h2 class="modal-ribbon-title" id="bagModalTitle">冒险者行囊</h2>
+          </div>
+          <div class="modal-body" id="bagModalBody"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 视图 B：UIKit 拆件图鉴 ================= -->
+  <section class="uikit-view" id="uikitView" aria-label="营地篝火 UIKit 拆件图鉴">
+    <header class="uikit-header">
+      <div class="uikit-title-block">
+        <h1>《背包物语》<span>营地篝火双选择界面 · 9分原生 UI 库全实图图鉴</span></h1>
+        <p>严格遵循《背包物语》miniMal 美术与 UI 规范：全套采用游戏原生宝箱底纹/折角丝带 + 原生进度条/按钮/弹窗组件 + 生图模型按官方宝箱道具标准生成的「篝火」与「铁砧」（零程序绘图、零外链、零 SVG）。</p>
+      </div>
+      <div class="uikit-stats" id="uikitStatsBar"></div>
+    </header>
+    <div id="uikitCatalogMount"></div>
+  </section>
+
+  <script src="../beibaowuyu_game/run.js"></script>
+  <script src="../beibaowuyu_game/weapons.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const stage = document.getElementById('gameStage');
+      const params = new URLSearchParams(window.location.search);
+      const adventure = Adventure.enabled ? Adventure.load() : null;
+      if (Adventure.enabled && adventure?.encounter?.type !== 'campfire') {
+        Adventure.go(adventure ? 'map' : 'title');
+        return;
+      }
+      const isCapture = params.get('mode') === 'capture';
+      const demoMode = params.get('demo') || '';
+      const initialView = params.get('view') === 'uikit' ? 'uikit' : 'screen';
+
+      if (isCapture) document.body.classList.add('capture-mode');
+
+      /* ================= 1. 16:9 自适应与双视图切换 ================= */
+      const btnViewScreen = document.getElementById('btnViewScreen');
+      const btnViewUikit  = document.getElementById('btnViewUikit');
+      function fitStage() {
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      function setView(view) {
+        const isUi = view === 'uikit';
+        document.body.classList.toggle('view-uikit', isUi);
+        document.body.classList.toggle('view-screen', !isUi);
+        btnViewScreen.classList.toggle('active', !isUi);
+        btnViewUikit.classList.toggle('active', isUi);
+        if (!isUi) fitStage();
+      }
+      btnViewScreen.addEventListener('click', () => setView('screen'));
+      btnViewUikit.addEventListener('click', () => setView('uikit'));
+      setView(initialView);
+
+      /* ================= 2. 营地状态数据 ================= */
+      const SLOT_FRAME_BY_RARITY = {
+        common:   'assets/extracted/slot_common.png',
+        uncommon: 'assets/extracted/slot_uncommon.png',
+        rare:     'assets/extracted/slot_rare.png',
+        epic:     'assets/extracted/slot_epic.png'
+      };
+      const RARITY_LABEL = { common: '普通', uncommon: '精良', rare: '稀有', epic: '史诗' };
+
+      const DEFAULT_WEAPONS = ['weapon_9', 'weapon_6', 'weapon_5', 'weapon_4', 'weapon_10'].map(id => {
+        const w = WeaponCatalog.BY_ID[id];
+        return {
+          id: w.id, name: w.name, rarity: w.rarity, dmg: w.dmg,
+          bonus: Math.max(3, Math.round(w.dmg * 0.3)), upgraded: false,
+          icon: w.icon, pngSize: w.pngSize
+        };
+      });
+
+      const state = {
+        heroId: params.get('hero') || 'archer',
+        hp: 30,
+        maxHp: 45,
+        healAmount: 15,
+        gold: Number(params.get('gold')) || 200,
+        weapons: DEFAULT_WEAPONS.map(w => ({ ...w })),
+        selectedForgeIdx: 0,
+        chosen: null // null | 'rest' | 'forge'
+      };
+      if (adventure) {
+        Object.assign(state, {
+          heroId: adventure.hero, hp: adventure.hp, maxHp: Adventure.maxHp[adventure.hero],
+          gold: adventure.gold, chosen: adventure.encounter.choice || null,
+          weapons: adventure.weapons.map(w => ({
+            ...w, icon: WeaponCatalog.resolveIcon(w),
+            bonus: Math.max(3, Math.round(w.dmg * 0.3))
+          }))
+        });
+        document.getElementById('btnResetDemo').hidden = true;
+      }
+
+      function saveCampChoice() {
+        if (!adventure) return;
+        adventure.hp = state.hp;
+        adventure.encounter.choice = state.chosen;
+        adventure.weapons.forEach((weapon, index) => {
+          weapon.dmg = state.weapons[index].dmg;
+          weapon.upgraded = state.weapons[index].upgraded;
+        });
+        Adventure.save(adventure);
+      }
+
+      /* ================= 3. 轻量 Web Audio 反馈音效 ================= */
+      const SFX = (() => {
+        let ctx = null;
+        function ensure() {
+          if (isCapture) return null;
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              ctx = new AC();
+            }
+            if (ctx.state === 'suspended') ctx.resume();
+            return ctx;
+          } catch (_) { return null; }
+        }
+        return {
+          tick() {
+            const ac = ensure(); if (!ac) return;
+            const t = ac.currentTime;
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(520, t);
+            o.frequency.exponentialRampToValueAtTime(690, t + 0.045);
+            g.gain.setValueAtTime(0.035, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+            o.connect(g).connect(ac.destination);
+            o.start(t); o.stop(t + 0.06);
+          },
+          heal() {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            [440, 554.37, 659.25, 880].forEach((f, i) => {
+              const t = now + i * 0.09;
+              const o = ac.createOscillator(), g = ac.createGain();
+              o.type = i < 2 ? 'triangle' : 'sine';
+              o.frequency.setValueAtTime(f, t);
+              g.gain.setValueAtTime(0.001, t);
+              g.gain.linearRampToValueAtTime(0.09, t + 0.025);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
+              o.connect(g).connect(ac.destination);
+              o.start(t); o.stop(t + 0.6);
+            });
+          },
+          forge() {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            [0, 0.24].forEach((delay, hit) => {
+              const t = now + delay;
+              [784, 1174.66, 1567.98].forEach((f, i) => {
+                const o = ac.createOscillator(), g = ac.createGain();
+                o.type = i === 0 ? 'triangle' : 'sine';
+                o.frequency.setValueAtTime(hit === 1 ? f * 1.12 : f, t);
+                g.gain.setValueAtTime((hit === 1 ? 0.11 : 0.08) / (i + 1), t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + (hit === 1 ? 0.65 : 0.26));
+                o.connect(g).connect(ac.destination);
+                o.start(t); o.stop(t + (hit === 1 ? 0.68 : 0.28));
+              });
+            });
+          }
+        };
+      })();
+
+      /* ================= 4. DOM 与渲染 ================= */
+      const hudGoldVal         = document.getElementById('hudGoldVal');
+      const hudBagCount        = document.getElementById('hudBagCount');
+      const campRibbonTitle    = document.getElementById('campRibbonTitle');
+      const btnOptRest         = document.getElementById('btnOptRest');
+      const btnOptForge        = document.getElementById('btnOptForge');
+      const hpBarFill          = document.getElementById('hpBarFill');
+      const hpBarPreview       = document.getElementById('hpBarPreview');
+      const hpBarText          = document.getElementById('hpBarText');
+      const restPlateMain      = document.getElementById('restPlateMain');
+      const restPlateSub       = document.getElementById('restPlateSub');
+      const forgeAvailCount    = document.getElementById('forgeAvailCount');
+      const forgePlateMain     = document.getElementById('forgePlateMain');
+      const forgePlateSub      = document.getElementById('forgePlateSub');
+      const campTouchHint      = document.getElementById('campTouchHint');
+      const campDoneActions    = document.getElementById('campDoneActions');
+      const campFloatLayer     = document.getElementById('campFloatLayer');
+      const forgeModalBackdrop = document.getElementById('forgeModalBackdrop');
+      const forgeWeaponStrip   = document.getElementById('forgeWeaponStrip');
+      const forgeCompareRow    = document.getElementById('forgeCompareRow');
+      const bagModalBackdrop   = document.getElementById('bagModalBackdrop');
+      const bagModalTitle      = document.getElementById('bagModalTitle');
+      const bagModalBody       = document.getElementById('bagModalBody');
+
+      function spawnFloat(x, y, text, isHeal = false) {
+        if (isCapture) return;
+        const el = document.createElement('div');
+        el.className = 'camp-float-pop' + (isHeal ? ' is-heal' : '');
+        el.style.left = `${x}px`;
+        el.style.top  = `${y}px`;
+        el.textContent = text;
+        campFloatLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1180);
+      }
+
+      function spawnSparkBurst(cx, cy, count = 10) {
+        if (isCapture) return;
+        for (let i = 0; i < count; i++) {
+          const img = document.createElement('img');
+          img.className = 'burst-star-img';
+          img.src = i % 2 === 0 ? 'assets/extracted/chest_sparkle_star.png' : 'assets/extracted/chest_sparkle_diamond.png';
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const dist = 95 + Math.random() * 95;
+          img.style.left = `${cx}px`;
+          img.style.top  = `${cy}px`;
+          img.style.setProperty('--tx', `${(Math.cos(ang) * dist).toFixed(0)}px`);
+          img.style.setProperty('--ty', `${(Math.sin(ang) * dist - 30).toFixed(0)}px`);
+          campFloatLayer.appendChild(img);
+          setTimeout(() => img.remove(), 920);
+        }
+      }
+
+      function renderAll() {
+        hudGoldVal.textContent = String(state.gold);
+        hudBagCount.textContent = String(state.weapons.length);
+
+        const curPct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
+        const afterHp = Math.min(state.maxHp, state.hp + state.healAmount);
+        const afterPct = Math.max(0, Math.min(100, (afterHp / state.maxHp) * 100));
+        hpBarFill.style.width = `${curPct}%`;
+        hpBarPreview.style.width = `${afterPct}%`;
+        hpBarText.textContent = `${state.hp} / ${state.maxHp}`;
+
+        const avail = state.weapons.filter(w => !w.upgraded).length;
+        forgeAvailCount.textContent = String(avail);
+
+        const isDone = state.chosen !== null;
+        btnOptRest.classList.toggle('is-chosen', state.chosen === 'rest');
+        btnOptRest.classList.toggle('is-dimmed', state.chosen === 'forge');
+        btnOptRest.disabled = isDone;
+
+        btnOptForge.classList.toggle('is-chosen', state.chosen === 'forge');
+        btnOptForge.classList.toggle('is-dimmed', state.chosen === 'rest');
+        btnOptForge.disabled = isDone || avail === 0;
+
+        campTouchHint.classList.toggle('is-hidden', isDone);
+        campDoneActions.classList.toggle('is-visible', isDone);
+      }
+
+      function handleChooseRest() {
+        if (state.chosen) return;
+        const before = state.hp;
+        state.hp = Math.min(state.maxHp, state.hp + state.healAmount);
+        const gained = state.hp - before;
+        state.chosen = 'rest';
+        saveCampChoice();
+
+        SFX.heal();
+        stage.classList.remove('hover-rest', 'hover-forge');
+        hpBarFill.classList.add('is-healing');
+        btnOptRest.classList.add('is-bounce');
+        setTimeout(() => {
+          hpBarFill.classList.remove('is-healing');
+          btnOptRest.classList.remove('is-bounce');
+        }, 720);
+
+        campRibbonTitle.textContent = '休整完成';
+        restPlateMain.innerHTML = `已回复 <strong>+${gained}</strong> 点生命`;
+        restPlateSub.textContent = '体力充沛，准备继续出发！';
+        spawnSparkBurst(695, 480, 12);
+        spawnFloat(695, 340, `+${gained} 生命`, true);
+        renderAll();
+      }
+
+      function renderForgeModal() {
+        const firstAvail = state.weapons.findIndex(w => !w.upgraded);
+        if (state.weapons[state.selectedForgeIdx]?.upgraded && firstAvail >= 0) {
+          state.selectedForgeIdx = firstAvail;
+        }
+        forgeWeaponStrip.innerHTML = state.weapons.map((w, idx) => {
+          const sel = idx === state.selectedForgeIdx && !w.upgraded;
+          return `
+            <button class="forge-weapon-btn${sel ? ' is-selected' : ''}${w.upgraded ? ' is-upgraded' : ''}" data-widx="${idx}" type="button" ${w.upgraded ? 'disabled' : ''}>
+              <div class="forge-slot-box">
+                <img class="slot-bg" src="${SLOT_FRAME_BY_RARITY[w.rarity]}" alt="" />
+                <img class="slot-glow" src="assets/extracted/slot_glow.png" alt="" />
+                <img class="slot-art" src="${w.icon}" alt="${w.name}" />
+                ${w.upgraded ? '<span class="weapon-plus-badge">+1</span>' : ''}
+              </div>
+              <span class="forge-w-name">${w.name}${w.upgraded ? '+' : ''}</span>
+              <span class="forge-w-dmg"><img src="assets/extracted/icon_atk.png" alt="" />${w.dmg}</span>
+            </button>
+          `;
+        }).join('');
+
+        forgeWeaponStrip.querySelectorAll('.forge-weapon-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedForgeIdx = Number(btn.dataset.widx);
+            SFX.tick();
+            renderForgeModal();
+          });
+        });
+
+        const w = state.weapons[state.selectedForgeIdx];
+        if (!w) return;
+        const newDmg = w.dmg + w.bonus;
+        forgeCompareRow.innerHTML = `
+          <div class="forge-preview-card">
+            <div class="forge-slot-box">
+              <img class="slot-bg" src="${SLOT_FRAME_BY_RARITY[w.rarity]}" alt="" />
+              <img class="slot-art" src="${w.icon}" alt="${w.name}" />
+            </div>
+            <div class="preview-meta">
+              <span class="preview-label">当前状态 · ${RARITY_LABEL[w.rarity]}</span>
+              <span class="preview-name">${w.name}</span>
+              <span class="preview-stat"><img src="assets/extracted/icon_atk.png" alt="" />基础伤害 <strong>${w.dmg}</strong></span>
+            </div>
+          </div>
+          <div class="forge-arrow">➜</div>
+          <div class="forge-preview-card is-after">
+            <div class="forge-slot-box">
+              <img class="slot-bg" src="${SLOT_FRAME_BY_RARITY[w.rarity]}" alt="" />
+              <img class="slot-glow" src="assets/extracted/slot_glow.png" style="opacity:1" alt="" />
+              <img class="slot-art" src="${w.icon}" alt="${w.name}" />
+              <span class="weapon-plus-badge">+1</span>
+            </div>
+            <div class="preview-meta">
+              <span class="preview-label">强化后 · 永久生效</span>
+              <span class="preview-name">${w.name}+</span>
+              <span class="preview-stat"><img src="assets/extracted/icon_atk.png" alt="" />基础伤害 <strong>${newDmg}</strong> <em class="delta-up">+${w.bonus}</em></span>
+            </div>
+          </div>
+        `;
+      }
+
+      function openForgeModal() {
+        if (state.chosen) return;
+        renderForgeModal();
+        forgeModalBackdrop.classList.add('open');
+        forgeModalBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeForgeModal() {
+        forgeModalBackdrop.classList.remove('open');
+        forgeModalBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      function confirmForgeWeapon() {
+        if (state.chosen) return;
+        const w = state.weapons[state.selectedForgeIdx];
+        if (!w || w.upgraded) return;
+        const oldDmg = w.dmg;
+        w.dmg += w.bonus;
+        w.upgraded = true;
+        state.chosen = 'forge';
+        saveCampChoice();
+        closeForgeModal();
+
+        SFX.forge();
+        stage.classList.remove('hover-rest', 'hover-forge');
+        btnOptForge.classList.add('is-bounce');
+        setTimeout(() => btnOptForge.classList.remove('is-bounce'), 720);
+
+        campRibbonTitle.textContent = '强化完成';
+        forgePlateMain.innerHTML = `${w.name}+ <strong>+${w.bonus}</strong>`;
+        forgePlateSub.textContent = `基础伤害 ${oldDmg} → ${w.dmg}`;
+        spawnSparkBurst(1225, 480, 14);
+        spawnFloat(1225, 340, `${w.name}+  +${w.bonus} 伤害`);
+        renderAll();
+      }
+
+      function openBagModal() {
+        let cells = '';
+        for (let i = 0; i < 12; i++) {
+          const w = state.weapons[i];
+          cells += w
+            ? `<div class="bp-modal-cell has-item">
+                 <img class="slot-bg" src="${SLOT_FRAME_BY_RARITY[w.rarity]}" alt="" />
+                 <img class="slot-glow-img" src="assets/extracted/slot_glow.png" alt="" />
+                 <img class="slot-item-img" src="${w.icon}" alt="${w.name}" />
+                 ${w.upgraded ? '<span class="weapon-plus-badge">+1</span>' : ''}
+                 <span class="slot-item-label">${w.name}${w.upgraded ? '+' : ''}</span>
+               </div>`
+            : `<div class="bp-modal-cell"><img class="slot-bg" src="assets/extracted/slot_empty.png" alt="" /></div>`;
+        }
+        bagModalTitle.textContent = `冒险者行囊 (${state.weapons.length} / 12)`;
+        bagModalBody.innerHTML = `<div class="bp-modal-grid">${cells}</div>`;
+        bagModalBackdrop.classList.add('open');
+        bagModalBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeBagModal() {
+        bagModalBackdrop.classList.remove('open');
+        bagModalBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      function resetDemo() {
+        state.hp = 30;
+        state.weapons = DEFAULT_WEAPONS.map(w => ({ ...w }));
+        state.selectedForgeIdx = 0;
+        state.chosen = null;
+        campRibbonTitle.textContent = '营地篝火';
+        restPlateMain.innerHTML = `回复 <strong>${state.healAmount}</strong> 点生命`;
+        restPlateSub.textContent = '篝火休整 · 恢复生命';
+        forgePlateMain.innerHTML = `强化 <strong>1</strong> 件武器`;
+        forgePlateSub.textContent = '铁砧锻造 · 永久提升伤害';
+        renderAll();
+      }
+
+      function goBackMap() {
+        if (adventure) {
+          if (state.chosen) {
+            adventure.encounter = null;
+            Adventure.save(adventure);
+          }
+          Adventure.go('map');
+          return;
+        }
+        window.location.href = `../beibaowuyu_map_16x9/index.html?hero=${encodeURIComponent(state.heroId)}`;
+      }
+
+      /* ================= 5. 事件绑定 ================= */
+      btnOptRest.addEventListener('mouseenter', () => {
+        if (!state.chosen) { stage.classList.add('hover-rest'); SFX.tick(); }
+      });
+      btnOptRest.addEventListener('mouseleave', () => stage.classList.remove('hover-rest'));
+      btnOptRest.addEventListener('click', handleChooseRest);
+
+      btnOptForge.addEventListener('mouseenter', () => {
+        if (!state.chosen) { stage.classList.add('hover-forge'); SFX.tick(); }
+      });
+      btnOptForge.addEventListener('mouseleave', () => stage.classList.remove('hover-forge'));
+      btnOptForge.addEventListener('click', openForgeModal);
+
+      document.getElementById('btnBackMap').addEventListener('click', goBackMap);
+      document.getElementById('btnProceedMap').addEventListener('click', goBackMap);
+      document.getElementById('btnResetDemo').addEventListener('click', resetDemo);
+      document.getElementById('btnOpenBag').addEventListener('click', openBagModal);
+      document.getElementById('forgeCloseBtn').addEventListener('click', closeForgeModal);
+      document.getElementById('btnCancelForge').addEventListener('click', closeForgeModal);
+      document.getElementById('btnConfirmForge').addEventListener('click', confirmForgeWeapon);
+      document.getElementById('bagCloseBtn').addEventListener('click', closeBagModal);
+
+      forgeModalBackdrop.addEventListener('click', e => { if (e.target === forgeModalBackdrop) closeForgeModal(); });
+      bagModalBackdrop.addEventListener('click', e => { if (e.target === bagModalBackdrop) closeBagModal(); });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (forgeModalBackdrop.classList.contains('open')) closeForgeModal();
+          else if (bagModalBackdrop.classList.contains('open')) closeBagModal();
+        }
+      });
+
+      /* ================= 6. UIKit 拆件图鉴（35/35 全资产覆盖、满排零孤卡、零程序绘图） ================= */
+      const UIKIT_SECTIONS = [
+        {
+          title: '1. 按《背包物语》原生道具规范生成的双选主道具（T4 生图透明件 · 2 件）',
+          cols: 'cols-2',
+          items: [
+            { tier: 't4', label: 'T4 生图模型', name: '左选项：营地篝火（回复生命）', path: 'assets/generated/option_campfire_prop.png', size: '551×560 PNG', desc: '严格锁死官方木宝箱/银宝箱/火焰丝巾的 3/4 切面平涂与深色均匀轮廓规范生成，透明去背零毛边。' },
+            { tier: 't4', label: 'T4 生图模型', name: '右选项：锻造铁砧（强化武器）', path: 'assets/generated/option_anvil_prop.png', size: '476×560 PNG', desc: '同画风同视角生成：银灰切面锻钢铁砧配木桩与锻造锤，与官方银宝箱金属质感 100% 统一。' }
+          ]
+        },
+        {
+          title: '2. 宝箱同款背景底纹、标题丝带与星芒光效（T2 PSD 提取 · 6 件）',
+          cols: 'cols-3',
+          items: [
+            { tier: 't2', label: 'T2 PSD提取', name: '宝箱同款武器暗纹底砖', path: 'assets/extracted/chest_pattern_tile.png', size: '276×263 PNG', desc: '09_Shop_Chest.psd 原生斜向弓剑暗纹平铺贴图。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '宝箱同款折角标题丝带', path: 'assets/extracted/chest_reward_ribbon.png', size: '653×115 PNG', desc: '顶部居中「营地篝火 / 休整完成 / 强化完成」标题横幅。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '四角星微光粒子', path: 'assets/extracted/chest_sparkle_star.png', size: '79×79 PNG', desc: '场景氛围与选择完成星芒粒子。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '菱形微光粒子', path: 'assets/extracted/chest_sparkle_diamond.png', size: '76×76 PNG', desc: '场景氛围与选择完成菱形粒子。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '暖焰篝火背光光晕', path: 'assets/extracted/fx_glow_crimson.png', size: '157×156 PNG', desc: '左侧篝火悬停与选中态背后暖焰柔光。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '鎏金锻造背光光晕', path: 'assets/extracted/fx_glow_gold.png', size: '157×156 PNG', desc: '右侧铁砧悬停与选中态背后鎏金柔光。' }
+          ]
+        },
+        {
+          title: '3. 原生 UI 库进度条、主次按钮、顶栏与弹窗框架（T2 PSD 提取 + T3 精修 · 16 件）',
+          cols: 'cols-4',
+          items: [
+            { tier: 't2', label: 'T2 PSD提取', name: '绯红主行动按钮', path: 'assets/extracted/btn_crimson.png', size: '361×127 PNG', desc: '左侧「回复 15 点生命」原生按钮（对齐战斗攻击按钮）。' },
+            { tier: 't3', label: 'T3 统一精修', name: '琥珀金主行动按钮', path: 'assets/adapted/btn_gold.png', size: '361×127 PNG', desc: '右侧「强化 1 件武器」「确认强化」「收下并返回地图」主 CTA。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '深炭次级导航按钮', path: 'assets/extracted/btn_dark.png', size: '551×107 PNG', desc: '左上返回地图、右上行囊、再试一次与返回按钮。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '弹窗右上关闭按钮', path: 'assets/extracted/btn_close.png', size: '103×105 PNG', desc: '武器强化弹窗与行囊弹窗关闭控件。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '原生进度条深炭底槽', path: 'assets/extracted/prg_track.png', size: '997×49 PNG', desc: '左右两侧生命值条与可强化武器数统一原生底槽。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '原生生命值绯红填充条', path: 'assets/extracted/prg_hp_red.png', size: '99×35 PNG', desc: '04_Play 原生红血条填充实图。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '深炭弹窗主底框', path: 'assets/extracted/panel_bg.png', size: '855×748 PNG', desc: '武器强化弹窗与行囊弹窗主体底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '暖灰切角内描边框', path: 'assets/extracted/panel_deco.png', size: '815×705 PNG', desc: '叠加于弹窗底框内形成双层切角。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '弹窗菱角标题横幅', path: 'assets/extracted/panel_ribbon.png', size: '555×98 PNG', desc: '「选择要强化的武器」「冒险者行囊」标题牌。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '顶部金币资源底条', path: 'assets/extracted/hud_currency_bg.png', size: '251×63 PNG', desc: '左上持有金币底板（对齐战斗界面）。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '绯红爱心生命图标', path: 'assets/extracted/icon_hp.png', size: '77×66 PNG', desc: '原生生命进度条左侧锚定图标。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '剑刃攻击属性图标', path: 'assets/extracted/icon_atk.png', size: '70×69 PNG', desc: '武器强化数量条与基础伤害数值图标。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '星纹金币图标', path: 'assets/extracted/icon_gold.png', size: '52×52 PNG', desc: '金币数量图标。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '返回左箭头图标', path: 'assets/extracted/icon_back.png', size: '57×80 PNG', desc: '左上返回地图按钮图标。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '冒险皮质行囊图标', path: 'assets/extracted/icon_backpack.png', size: '94×87 PNG', desc: '右上行囊入口与行囊弹窗标题图标。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '已完成绿勾徽标', path: 'assets/extracted/badge_check.png', size: '64×60 PNG', desc: '营地选项确认完成后浮现的选中标记。' }
+          ]
+        },
+        {
+          title: '4. 行囊可强化实格武器（T4 生图资产 · 5 件）',
+          cols: 'cols-5',
+          items: [
+            ...DEFAULT_WEAPONS.map(w => ({
+              tier: 't4', label: 'T4 实格武器', name: w.name, path: w.icon, size: `${w.pngSize || '512×512'} PNG`,
+              desc: `${RARITY_LABEL[w.rarity]}武器 · 强化 ${w.dmg} → ${w.dmg + w.bonus} 伤。`
+            }))
+          ]
+        },
+        {
+          title: '5. 武器品阶槽框与流金高亮环（T2 PSD 提取 · 6 件）',
+          cols: 'cols-3',
+          items: [
+            { tier: 't2', label: 'T2 PSD提取', name: '普通品阶槽框', path: 'assets/extracted/slot_common.png', size: '189×189 PNG', desc: '普通武器底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '精良品阶槽框', path: 'assets/extracted/slot_uncommon.png', size: '189×189 PNG', desc: '精良武器底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '稀有品阶槽框', path: 'assets/extracted/slot_rare.png', size: '189×189 PNG', desc: '稀有武器底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '史诗品阶槽框', path: 'assets/extracted/slot_epic.png', size: '189×189 PNG', desc: '史诗武器底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '流金高亮光环框', path: 'assets/extracted/slot_glow.png', size: '174×174 PNG', desc: '强化选中态与升阶高亮环。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '行囊空格槽框', path: 'assets/extracted/slot_empty.png', size: '150×150 PNG', desc: '冒险者行囊弹窗中未占用槽位底框。' }
+          ]
+        }
+      ];
+
+      function renderUikit() {
+        let total = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0;
+        const mount = document.getElementById('uikitCatalogMount');
+        mount.innerHTML = UIKIT_SECTIONS.map(sec => {
+          const cards = sec.items.map(it => {
+            total++;
+            if (it.tier === 't1') c1++;
+            if (it.tier === 't2') c2++;
+            if (it.tier === 't3') c3++;
+            if (it.tier === 't4') c4++;
+            return `
+              <article class="uikit-card">
+                <div class="uikit-thumb">
+                  <span class="uikit-tier-badge tier-${it.tier}">${it.label}</span>
+                  <img src="${it.path}" alt="${it.name}" loading="lazy" />
+                </div>
+                <div class="uikit-meta">
+                  <h3>${it.name}</h3>
+                  <code>${it.path} · ${it.size}</code>
+                  <p>${it.desc}</p>
+                </div>
+              </article>
+            `;
+          }).join('');
+          return `
+            <section class="uikit-section">
+              <h2 class="uikit-section-title">${sec.title}</h2>
+              <div class="uikit-grid ${sec.cols}">${cards}</div>
+            </section>
+          `;
+        }).join('');
+
+        document.getElementById('uikitStatsBar').innerHTML = `
+          <span class="stat-chip">总计资产<strong>${total}</strong></span>
+          <span class="stat-chip">T1 直复<strong>${c1}</strong></span>
+          <span class="stat-chip">T2 提取<strong>${c2}</strong></span>
+          <span class="stat-chip">T3 精修<strong>${c3}</strong></span>
+          <span class="stat-chip">T4 生图<strong>${c4}</strong></span>
+        `;
+      }
+
+      /* ================= 7. 初始化与截图演示态 ================= */
+      renderAll();
+      if (adventure) {
+        if (state.chosen) campRibbonTitle.textContent = state.chosen === 'rest' ? '休整完成' : '强化完成';
+        return;
+      }
+      renderUikit();
+
+      if (demoMode === 'hover') {
+        stage.classList.add('hover-rest');
+        btnOptRest.classList.add('is-hover-demo');
+      } else if (demoMode === 'forge') {
+        openForgeModal();
+      } else if (demoMode === 'rested') {
+        state.hp = state.maxHp;
+        state.chosen = 'rest';
+        campRibbonTitle.textContent = '休整完成';
+        restPlateMain.innerHTML = `已回复 <strong>+15</strong> 点生命`;
+        restPlateSub.textContent = '体力充沛，准备继续出发！';
+        renderAll();
+      }
+    })();
+  </script>
+</body>
+</html>

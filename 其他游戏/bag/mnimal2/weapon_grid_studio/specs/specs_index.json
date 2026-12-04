@@ -1,0 +1,2431 @@
+{
+  "updatedAt": "2026-12-04T07:56:50.048Z",
+  "count": 42,
+  "items": [
+    {
+      "id": "1",
+      "index": 1,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 0,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 3,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\1",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\1\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\1\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\1",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\1\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\1\\3x3.png",
+      "updatedAt": "2026-12-03T07:09:16.526Z"
+    },
+    {
+      "id": "2",
+      "index": 2,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 0,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 3,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\2",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\2\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\2\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\2",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\2\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\2\\3x3.png",
+      "updatedAt": "2026-12-03T08:13:18.515Z"
+    },
+    {
+      "id": "3",
+      "index": 3,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 3,
+        "w": 3,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\3",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\3\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\3\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\3",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\3\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\3\\3x3.png",
+      "updatedAt": "2026-12-03T08:17:48.938Z"
+    },
+    {
+      "id": "4",
+      "index": 4,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 2,
+        "minR": 0,
+        "maxC": 2,
+        "maxR": 3,
+        "w": 1,
+        "h": 4
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\4",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\4\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\4\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\4",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\4\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\4\\1x4.png",
+      "updatedAt": "2026-12-03T08:39:17.704Z"
+    },
+    {
+      "id": "5",
+      "index": 5,
+      "cellCount": 2,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 2,
+        "w": 1,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\5",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\5\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\5\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\5",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\5\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\5\\1x2.png",
+      "updatedAt": "2026-12-03T08:51:32.828Z"
+    },
+    {
+      "id": "6",
+      "index": 6,
+      "cellCount": 3,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\6",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\6\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\6\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\6",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\6\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\6\\2x2.png",
+      "updatedAt": "2026-12-03T08:57:53.003Z"
+    },
+    {
+      "id": "7",
+      "index": 7,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 3,
+        "w": 2,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\7",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\7\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\7\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\7",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\7\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\7\\2x3.png",
+      "updatedAt": "2026-12-03T09:08:13.441Z"
+    },
+    {
+      "id": "8",
+      "index": 8,
+      "cellCount": 2,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\8",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\8\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\8\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\8",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\8\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\8\\2x2.png",
+      "updatedAt": "2026-12-03T09:17:58.964Z"
+    },
+    {
+      "id": "9",
+      "index": 9,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 0,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\9",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\9\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\9\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\9",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\9\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\9\\2x3.png",
+      "updatedAt": "2026-12-03T09:30:53.150Z"
+    },
+    {
+      "id": "10",
+      "index": 10,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 3,
+        "maxR": 3,
+        "w": 3,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\10",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\10\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\10\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\10",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\10\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\10\\3x3.png",
+      "updatedAt": "2026-12-03T09:41:42.664Z"
+    },
+    {
+      "id": "11",
+      "index": 11,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 3,
+        "maxR": 2,
+        "w": 3,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\11",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\11\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\11\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\11",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\11\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\11\\3x2.png",
+      "updatedAt": "2026-12-03T12:03:04.659Z"
+    },
+    {
+      "id": "12",
+      "index": 12,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\12",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\12\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\12\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\12",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\12\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\12\\2x2.png",
+      "updatedAt": "2026-12-03T13:09:25.697Z"
+    },
+    {
+      "id": "13",
+      "index": 13,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 3,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\13",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\13\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\13\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\13",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\13\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\13\\3x2.png",
+      "updatedAt": "2026-12-03T13:09:26.744Z"
+    },
+    {
+      "id": "14",
+      "index": 14,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 0,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\14",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\14\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\14\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\14",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\14\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\14\\2x3.png",
+      "updatedAt": "2026-12-03T13:09:27.789Z"
+    },
+    {
+      "id": "15",
+      "index": 15,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 3,
+        "w": 2,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\15",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\15\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\15\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\15",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\15\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\15\\2x3.png",
+      "updatedAt": "2026-12-03T13:09:28.850Z"
+    },
+    {
+      "id": "16",
+      "index": 16,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 3,
+        "w": 2,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\16",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\16\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\16\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\16",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\16\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\16\\2x3.png",
+      "updatedAt": "2026-12-03T13:09:29.905Z"
+    },
+    {
+      "id": "17",
+      "index": 17,
+      "cellCount": 3,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 3,
+        "w": 1,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\17",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\17\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\17\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\17",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\17\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\17\\1x3.png",
+      "updatedAt": "2026-12-03T13:09:30.878Z"
+    },
+    {
+      "id": "18",
+      "index": 18,
+      "cellCount": 3,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 3,
+        "w": 1,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\18",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\18\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\18\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\18",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\18\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\18\\1x3.png",
+      "updatedAt": "2026-12-03T13:09:31.870Z"
+    },
+    {
+      "id": "19",
+      "index": 19,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 3,
+        "w": 3,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\19",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\19\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\19\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-03T13:09:32.957Z"
+    },
+    {
+      "id": "20",
+      "index": 20,
+      "cellCount": 2,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 2,
+        "w": 1,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\20",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\20\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\20\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\20",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\20\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\20\\1x2.png",
+      "updatedAt": "2026-12-03T13:09:34.029Z"
+    },
+    {
+      "id": "21",
+      "index": 21,
+      "cellCount": 2,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 2,
+        "w": 1,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\21",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\21\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\21\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-03T13:22:38.944Z"
+    },
+    {
+      "id": "22",
+      "index": 22,
+      "cellCount": 2,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\22",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\22\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\22\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-03T15:30:29.722Z"
+    },
+    {
+      "id": "23",
+      "index": 23,
+      "cellCount": 2,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\23",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\23\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\23\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\23",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\23\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\23\\2x2.png",
+      "updatedAt": "2026-12-04T01:33:55.296Z"
+    },
+    {
+      "id": "24",
+      "index": 24,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 3,
+        "w": 2,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\24",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\24\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\24\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\24",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\24\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\24\\2x3.png",
+      "updatedAt": "2026-12-03T15:30:31.674Z"
+    },
+    {
+      "id": "25",
+      "index": 25,
+      "cellCount": 1,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 1,
+        "w": 1,
+        "h": 1
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\25",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\25\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\25\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\25",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\25\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\25\\1x1.png",
+      "updatedAt": "2026-12-03T15:30:32.718Z"
+    },
+    {
+      "id": "26",
+      "index": 26,
+      "cellCount": 6,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 3,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\26",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\26\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\26\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-04T01:33:56.287Z"
+    },
+    {
+      "id": "27",
+      "index": 27,
+      "cellCount": 1,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 1,
+        "w": 1,
+        "h": 1
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\27",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\27\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\27\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\27",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\27\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\27\\1x1.png",
+      "updatedAt": "2026-12-03T15:30:34.652Z"
+    },
+    {
+      "id": "28",
+      "index": 28,
+      "cellCount": 1,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 1,
+        "w": 1,
+        "h": 1
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\28",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\28\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\28\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\28",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\28\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\28\\1x1.png",
+      "updatedAt": "2026-12-03T15:30:35.594Z"
+    },
+    {
+      "id": "29",
+      "index": 29,
+      "cellCount": 3,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\29",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\29\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\29\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-04T01:33:57.286Z"
+    },
+    {
+      "id": "30",
+      "index": 30,
+      "cellCount": 2,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 2,
+        "w": 1,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\30",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\30\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\30\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-04T01:33:58.341Z"
+    },
+    {
+      "id": "31",
+      "index": 31,
+      "cellCount": 3,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 3,
+        "w": 1,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\31",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\31\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\31\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-04T01:33:59.430Z"
+    },
+    {
+      "id": "32",
+      "index": 32,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 2,
+        "minR": 1,
+        "maxC": 3,
+        "maxR": 3,
+        "w": 2,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\32",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\32\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\32\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-03T15:30:39.543Z"
+    },
+    {
+      "id": "33",
+      "index": 33,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 0,
+        "maxC": 1,
+        "maxR": 3,
+        "w": 1,
+        "h": 4
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\33",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\33\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\33\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\33",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\33\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\33\\1x4.png",
+      "updatedAt": "2026-12-04T01:34:00.519Z"
+    },
+    {
+      "id": "34",
+      "index": 34,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 3,
+        "w": 2,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\34",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\34\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\34\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-04T01:34:01.601Z"
+    },
+    {
+      "id": "35",
+      "index": 35,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 0,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 3,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\35",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\35\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\35\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\35",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\35\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\35\\3x3.png",
+      "updatedAt": "2026-12-03T15:30:42.409Z"
+    },
+    {
+      "id": "36",
+      "index": 36,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 0,
+        "maxC": 2,
+        "maxR": 3,
+        "w": 2,
+        "h": 4
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\36",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\36\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\36\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\36",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\36\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\36\\2x4.png",
+      "updatedAt": "2026-12-03T15:30:43.359Z"
+    },
+    {
+      "id": "37",
+      "index": 37,
+      "cellCount": 5,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 0,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 3,
+        "w": 3,
+        "h": 3
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\37",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\37\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\37\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\37",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\37\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\37\\3x3.png",
+      "updatedAt": "2026-12-04T01:34:02.696Z"
+    },
+    {
+      "id": "38",
+      "index": 38,
+      "cellCount": 3,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\38",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\38\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\38\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\38",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\38\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\38\\2x2.png",
+      "updatedAt": "2026-12-03T15:30:45.356Z"
+    },
+    {
+      "id": "39",
+      "index": 39,
+      "cellCount": 1,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 1,
+        "w": 1,
+        "h": 1
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\39",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\39\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\39\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\39",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\39\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\39\\1x1.png",
+      "updatedAt": "2026-12-03T15:30:46.332Z"
+    },
+    {
+      "id": "40",
+      "index": 40,
+      "cellCount": 1,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 1,
+        "maxR": 1,
+        "w": 1,
+        "h": 1
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\40",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\40\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\40\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\40",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\40\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\40\\1x1.png",
+      "updatedAt": "2026-12-03T15:30:47.281Z"
+    },
+    {
+      "id": "41",
+      "index": 41,
+      "cellCount": 2,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\41",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\41\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\41\\grid_4x4.png",
+      "generatedDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\41",
+      "generatedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\41\\4x4.png",
+      "trimmedPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\generated\\41\\2x2.png",
+      "updatedAt": "2026-12-04T01:34:03.723Z"
+    },
+    {
+      "id": "42",
+      "index": 42,
+      "cellCount": 4,
+      "matrix4x4": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "trimmedMatrix": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "bounds": {
+        "minC": 1,
+        "minR": 1,
+        "maxC": 2,
+        "maxR": 2,
+        "w": 2,
+        "h": 2
+      },
+      "specDir": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\42",
+      "refPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\42\\ref.png",
+      "gridPath": "E:\\美术\\mnimal2\\weapon_grid_studio\\specs\\42\\grid_4x4.png",
+      "generatedDir": null,
+      "generatedPath": null,
+      "trimmedPath": null,
+      "updatedAt": "2026-12-04T07:56:50.029Z"
+    }
+  ]
+}

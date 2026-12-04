@@ -1,0 +1,956 @@
+/* ============================================================================
+   《背包物语》旅人商店 — 100% 统一全游戏 miniMal 深岩灰暗纹 UI 系统 (1920×1080)
+   完全对齐：职业选择(charselect) + 战斗行囊(battle) + 营地篝火(campfire) + 原包 09_Shop
+   ============================================================================ */
+
+/* ===== 1. 全屏统一深岩灰武器暗纹底幕 + 原包 09_Shop 绯红波浪店棚 ===== */
+.shop-overlay {
+  background: radial-gradient(ellipse at 50% 34%, #2C2936 0%, #1F1D26 56%, #131218 100%) !important;
+}
+
+.shop-pattern-bg {
+  position: absolute;
+  inset: -276px;
+  z-index: 1;
+  background-image: url('../../beibaowuyu_map_16x9/assets/extracted/chest_pattern_tile.png');
+  background-repeat: repeat;
+  background-size: 248px 236px;
+  opacity: 0.065;
+  pointer-events: none;
+  animation: shopPatternDrift 36s linear infinite;
+}
+
+@keyframes shopPatternDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(248px, 236px, 0); }
+}
+
+.shop-ambient-vignette {
+  z-index: 2;
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 68% 52% at 50% 36%, rgba(245, 188, 62, 0.07) 0%, rgba(28, 25, 36, 0.08) 54%, rgba(12, 11, 16, 0.68) 100%);
+}
+
+/* 原包 09_Shop_List1 同款极简绯红波浪店棚（凸圆弧下垂 + 4px 粗纯黑描边，零反向遮罩伪影） */
+.shop-awning {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 82px;
+  z-index: 4;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='82' viewBox='0 0 192 82'%3E%3Cpath d='M0 0 H96 V52 A48 26 0 0 1 0 52 Z' fill='%2378313C'/%3E%3Cpath d='M96 0 H192 V52 A48 26 0 0 1 96 52 Z' fill='%235E232D'/%3E%3Cpath d='M0 50 A48 26 0 0 0 96 50 A48 26 0 0 0 192 50' fill='none' stroke='%23121015' stroke-width='4.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: top center;
+  background-size: 192px 82px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.48));
+}
+
+/* 原生宝箱微光星粒子（与营地界面一致） */
+.shop-spark {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.42;
+  animation: shopSparkTwinkle 3.8s ease-in-out infinite;
+}
+.shop-spark.sp1 { left: 22px;  top: 260px; width: 22px; animation-delay: 0s; }
+.shop-spark.sp2 { right: 22px; top: 240px; width: 24px; animation-delay: -1.3s; }
+.shop-spark.sp3 { left: 18px;  bottom: 210px; width: 18px; animation-delay: -2.1s; }
+.shop-spark.sp4 { right: 18px; bottom: 230px; width: 20px; animation-delay: -0.7s; }
+
+@keyframes shopSparkTwinkle {
+  0%, 100% { opacity: 0.22; transform: scale(0.84) rotate(0deg); }
+  50%      { opacity: 0.72; transform: scale(1.1) rotate(12deg); }
+}
+
+/* ===== 2. 顶部极简 HUD 栏（完全对齐营地篝火 / 战斗界面） ===== */
+.shop-top-bar {
+  top: 14px;
+  left: 56px;
+  right: 56px;
+  height: 74px;
+  z-index: 35;
+}
+
+.shop-top-left,
+.shop-top-right {
+  gap: 12px;
+}
+
+/* 居中深岩灰原生标题缎带 (panel_ribbon.png，对齐营地篝火) */
+.shop-title-ribbon {
+  top: 2px;
+  width: 400px;
+  height: 68px;
+  gap: 11px;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.56));
+}
+
+.shop-title-ribbon .ribbon-icon {
+  width: 30px;
+  height: 28px;
+  margin-bottom: 2px;
+}
+
+.shop-title-ribbon span {
+  font-size: 30px;
+  letter-spacing: 4px;
+  color: #FAF4E6;
+  -webkit-text-stroke: 5px #141218;
+  text-shadow: 0 3px 0 #141218;
+  padding-bottom: 2px;
+}
+
+.shop-gold-pill {
+  height: 52px;
+  min-width: 150px;
+}
+
+.shop-top-runes-dock {
+  height: 52px;
+}
+
+/* ===== 3. 主体双层统一面板网格 (x: 56..1864 = 1808px, y: 100..1050 = 950px) ===== */
+.shop-shell {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: 98px;
+  bottom: 30px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 通用官方深岩灰主框 (panel_bg.png + panel_deco.png，与战斗翼板 & 职业卡 100% 同款) */
+.shop-panel-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px 16px;
+  gap: 10px;
+  filter: drop-shadow(0 14px 28px rgba(8, 6, 12, 0.72));
+}
+
+.shop-panel-bg,
+.shop-panel-deco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.shop-panel-bg   { z-index: 1; }
+.shop-panel-deco { z-index: 2; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); opacity: 0.9; }
+
+.shop-panel-head {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  padding: 0 4px;
+}
+
+.shop-panel-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop-panel-head-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 #141218);
+}
+
+.shop-panel-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  color: #FAF4E6;
+  letter-spacing: 1.5px;
+  text-shadow: 0 2.5px 0 #141218;
+}
+
+.shop-panel-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: #1A1822;
+  border: 2px solid #141218;
+  font-size: 13px;
+  font-weight: 800;
+  color: #C7BEB2;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.shop-rarity-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  height: 28px;
+  border-radius: 8px;
+  background: #1A1822;
+  border: 2px solid #141218;
+}
+
+.srl-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #D2C9BC;
+}
+
+.srl-dot::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  border: 1.5px solid #121015;
+}
+
+.srl-dot.is-common::before   { background: #C4BED2; }
+.srl-dot.is-uncommon::before { background: #52E07E; }
+.srl-dot.is-rare::before     { background: #56B2FF; }
+.srl-dot.is-epic::before     { background: #C678FF; }
+
+/* ===== 4. 上层主展板：实装 1:1 背包尺度兵器货架 (height: 582px) ===== */
+.shop-weapon-wall {
+  position: relative;
+  inset: auto;
+  flex: 0 0 582px;
+  pointer-events: auto;
+}
+
+/* 与战斗界面 .bp-tray 完全一致的深黑皮革凹槽 */
+.shop-weapon-tray {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px 20px 14px;
+  background: #1B1615;
+  border: 4px solid #121015;
+  border-radius: 14px;
+  box-shadow: inset 0 6px 20px rgba(0, 0, 0, 0.78), 0 2px 0 rgba(255, 255, 255, 0.05);
+  overflow: visible;
+}
+
+#shopWeaponsWall {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--wall-gap, 44px);
+  transform: scale(var(--wall-scale, 1));
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.shop-wall-mount {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  height: auto;
+  transform: none;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+}
+
+.shop-wall-mount.is-sold {
+  cursor: default;
+}
+
+.shop-weapon-display {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.shop-weapon-display::before {
+  display: none;
+  content: none;
+}
+
+/* 1:1 真实战斗背包格位渲染（99px/格，8px 间距，复刻 .bp-cell + .bp-occ-cell） */
+.shop-occ-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.shop-occ-cell {
+  position: absolute;
+  display: block;
+  border-radius: 12px;
+  box-sizing: border-box;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.shop-slot-tile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+.shop-slot-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  box-sizing: border-box;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.shop-occ-cell.rarity-common .shop-slot-rim {
+  background: rgba(182, 176, 194, 0.10);
+  box-shadow: inset 0 0 0 2.5px rgba(196, 190, 210, 0.52);
+}
+
+.shop-occ-cell.rarity-uncommon .shop-slot-rim {
+  background: rgba(74, 214, 118, 0.12);
+  box-shadow: inset 0 0 0 2.5px rgba(82, 224, 126, 0.62);
+}
+
+.shop-occ-cell.rarity-rare .shop-slot-rim {
+  background: rgba(74, 168, 255, 0.13);
+  box-shadow: inset 0 0 0 2.5px rgba(86, 178, 255, 0.68);
+}
+
+.shop-occ-cell.rarity-epic .shop-slot-rim {
+  background: rgba(186, 108, 255, 0.14);
+  box-shadow: inset 0 0 0 2.5px rgba(198, 120, 255, 0.72);
+}
+
+/* 外接框内非占用空位：暗色细虚线镂空提示 */
+.shop-hole-cell {
+  position: absolute;
+  display: block;
+  border-radius: 12px;
+  border: 2px dashed rgba(255, 240, 215, 0.13);
+  background: rgba(10, 9, 13, 0.26);
+  box-sizing: border-box;
+  pointer-events: none;
+  transition: border-color 0.16s ease, opacity 0.2s ease;
+}
+
+.shop-wall-mount:is(:hover, :focus-visible, .is-hover-demo):not(.is-sold) .shop-slot-rim {
+  background: rgba(255, 224, 102, 0.20);
+  box-shadow: inset 0 0 0 3px #FFE066, 0 0 14px rgba(255, 214, 78, 0.52);
+}
+
+.shop-wall-mount:is(:hover, :focus-visible, .is-hover-demo):not(.is-sold) .shop-hole-cell {
+  border-color: rgba(255, 224, 120, 0.28);
+}
+
+.shop-weapon-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112%;
+  height: 112%;
+  max-width: 340px;
+  max-height: 340px;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  z-index: 2;
+  opacity: 0.20;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.shop-wall-mount:is(:hover, :focus-visible, .is-hover-demo):not(.is-sold) .shop-weapon-glow {
+  opacity: 0.52;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+/* 1:1 实装 0° 武器立绘 */
+.shop-hung-weapon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  margin: 0;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.72));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.shop-wall-mount:is(:hover, :focus-visible, .is-hover-demo):not(.is-sold) .shop-hung-weapon {
+  transform: translate(-50%, -53%) scale(1.045);
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.76)) drop-shadow(0 0 12px rgba(255, 224, 102, 0.56));
+}
+
+/* 对齐战斗背包与职业预览的格数 + 伤害徽标 */
+.shop-cell-badge {
+  position: absolute;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(18, 16, 24, 0.92);
+  border: 2px solid #141218;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 900;
+  color: #EFE6D5;
+  line-height: 1.2;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.shop-cell-badge.rarity-uncommon { color: #7AF2A0; }
+.shop-cell-badge.rarity-rare     { color: #84CEFF; }
+.shop-cell-badge.rarity-epic     { color: #DCA0FF; }
+
+.shop-dmg-badge {
+  position: absolute;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 5px;
+  border-radius: 7px;
+  background: rgba(18, 16, 24, 0.94);
+  border: 2px solid #141218;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  font-family: var(--font-en);
+  font-size: 15px;
+  font-weight: 900;
+  color: #FFD35A;
+  line-height: 1.2;
+  pointer-events: none;
+  transform: translate(-100%, -100%);
+  transition: opacity 0.2s ease;
+}
+
+.shop-dmg-badge img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.shop-wall-mount.is-sold .shop-hung-weapon {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.76);
+}
+
+.shop-wall-mount.is-sold .shop-weapon-glow,
+.shop-wall-mount.is-sold .shop-cell-badge,
+.shop-wall-mount.is-sold .shop-dmg-badge {
+  opacity: 0;
+}
+
+.shop-wall-mount.is-sold .shop-occ-cell {
+  opacity: 0.30;
+  filter: grayscale(0.85);
+}
+
+.shop-wall-mount.is-sold .shop-hole-cell {
+  opacity: 0.14;
+}
+
+/* ===== 5. 下层三列统一面板区 (height: 350px) ===== */
+.shop-lower-row {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 404px minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* 5A. 左侧：旅人掌柜面板 + 原生刷新/离开按钮 */
+.shop-merchant-panel {
+  height: 100%;
+}
+
+.shop-merchant-stage-box {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 0 10px;
+  background: #1B1615;
+  border: 4px solid #121015;
+  border-radius: 14px;
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.72), 0 2px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.shop-merchant-anchor {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  z-index: 6;
+  width: 170px;
+  height: 100%;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.shop-merchant-anchor::before {
+  display: none;
+  content: none;
+}
+
+.shop-merchant-img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 168px;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+  transition: opacity 0.14s ease, transform 0.2s ease;
+}
+
+.shop-merchant-img.pose-idle  { opacity: 1; }
+.shop-merchant-img.pose-cheer { opacity: 0; }
+
+.shop-merchant-anchor.is-cheering .shop-merchant-img.pose-idle  { opacity: 0; }
+.shop-merchant-anchor.is-cheering .shop-merchant-img.pose-cheer {
+  opacity: 1;
+  animation: merchantCheerBounce 0.65s cubic-bezier(0.2, 1.32, 0.36, 1);
+}
+
+.shop-merchant-anchor.is-broke .shop-merchant-img.pose-idle {
+  animation: shopMerchantShake 0.42s ease;
+}
+
+@keyframes shopMerchantShake {
+  0%, 100% { transform: translateX(-50%); }
+  25%, 75% { transform: translateX(calc(-50% - 7px)); }
+  50% { transform: translateX(calc(-50% + 7px)); }
+}
+
+/* 极简深岩灰对话气泡（零违和黄羊皮纸，完全对齐游戏内浮窗风格） */
+.shop-speech-bubble {
+  position: relative;
+  left: auto;
+  top: auto;
+  z-index: 6;
+  flex: 1;
+  width: auto;
+  min-height: 82px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: #272430;
+  border: 3px solid #141218;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), 0 6px 14px rgba(0, 0, 0, 0.46);
+  filter: none;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.shop-speech-bubble::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #272430;
+  border-left: 3px solid #141218;
+  border-bottom: 3px solid #141218;
+}
+
+.shop-speech-text {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.44;
+  color: #EFE8DC;
+}
+
+.shop-speech-text strong {
+  color: #FFD652;
+}
+
+.shop-floor-actions {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  z-index: 6;
+  width: 100%;
+  flex: none;
+}
+
+.shop-counter-actions {
+  grid-template-columns: 1.32fr 1fr;
+  gap: 10px;
+}
+
+.shop-act-btn {
+  height: 60px;
+}
+
+.shop-act-btn .act-label {
+  font-size: 19px;
+}
+
+.shop-act-btn .act-cost {
+  padding: 2px 8px;
+  font-size: 16px;
+}
+
+/* 5B. 中 + 右：古符文 (3) + 限时道具 (4) 深岩灰翼板 */
+.shop-display-shelves {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 6;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 586px minmax(0, 1fr);
+  gap: 18px;
+  pointer-events: auto;
+}
+
+.shop-runes-mat,
+.shop-items-tray {
+  height: 100%;
+  padding: 14px 18px 16px;
+  justify-content: flex-start;
+}
+
+.shop-sub-tray {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  background: #1B1615;
+  border: 4px solid #121015;
+  border-radius: 14px;
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.74), 0 2px 0 rgba(255, 255, 255, 0.04);
+  display: flex;
+}
+
+.shop-runes-row,
+.shop-items-row {
+  width: 100%;
+  height: 100%;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.shop-runes-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shop-items-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* 复刻 09_Shop_List1 + 战斗限时道具四色卡片质感 */
+.shop-rune-pedestal-btn,
+.shop-item-pedestal-btn {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  padding: 10px 10px 11px;
+  border-radius: 13px;
+  border: 3.5px solid #141218;
+  background: radial-gradient(circle at 50% 42%, #312B42 0%, #23202E 70%, #191721 100%);
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.46), 0 6px 14px rgba(0, 0, 0, 0.44);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.shop-rune-pedestal-btn::before,
+.shop-item-pedestal-btn::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 240, 210, 0.09);
+  pointer-events: none;
+}
+
+/* 与战斗界面完全一致的 4 色道具微光渐变 */
+.shop-item-pedestal-btn.accent-purple { background: radial-gradient(circle at 50% 44%, #4B2A73 0%, #241838 72%, #191224 100%); }
+.shop-item-pedestal-btn.accent-flame  { background: radial-gradient(circle at 50% 44%, #6B2A1E 0%, #341818 72%, #1F1214 100%); }
+.shop-item-pedestal-btn.accent-gold   { background: radial-gradient(circle at 50% 44%, #61431B 0%, #302214 72%, #1C1610 100%); }
+.shop-item-pedestal-btn.accent-green  { background: radial-gradient(circle at 50% 44%, #235E3A 0%, #163324 72%, #112018 100%); }
+
+/* 符文卡按色系柔和微光 */
+.shop-rune-pedestal-btn.palette-azure   { background: radial-gradient(circle at 50% 44%, #233D66 0%, #1A2438 72%, #141926 100%); }
+.shop-rune-pedestal-btn.palette-amber   { background: radial-gradient(circle at 50% 44%, #5A3B1E 0%, #2E2016 72%, #1D1510 100%); }
+.shop-rune-pedestal-btn.palette-emerald { background: radial-gradient(circle at 50% 44%, #20523A 0%, #162E24 72%, #111E18 100%); }
+.shop-rune-pedestal-btn.palette-crimson { background: radial-gradient(circle at 50% 44%, #5E232C 0%, #30161C 72%, #1E1115 100%); }
+.shop-rune-pedestal-btn.palette-teal    { background: radial-gradient(circle at 50% 44%, #1F4F57 0%, #152D33 72%, #101D22 100%); }
+
+.shop-rune-pedestal-btn:is(:hover, :focus-visible):not(.is-sold),
+.shop-item-pedestal-btn:is(:hover, :focus-visible):not(.is-sold) {
+  transform: translateY(-4px);
+  border-color: #E2BE68;
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.36), 0 12px 22px rgba(0, 0, 0, 0.56), 0 0 16px rgba(245, 188, 62, 0.24);
+}
+
+.shop-rune-pedestal-btn.is-sold,
+.shop-item-pedestal-btn.is-sold {
+  cursor: default;
+  border-color: #141218;
+}
+
+.shop-card-head {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.shop-card-name {
+  position: relative;
+  z-index: 3;
+  font-size: 15px;
+  font-weight: 900;
+  color: #F7F0E2;
+  text-shadow: 0 2px 0 #141218;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-card-owned {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(18, 16, 24, 0.9);
+  border: 2px solid #141218;
+  font-family: var(--font-en);
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #FFD35A;
+}
+
+.shop-card-art-wrap {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-rune-stone-img {
+  width: 102px;
+  height: 102px;
+  margin: 0;
+  transform: none;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.68));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, opacity 0.2s ease;
+}
+
+.shop-item-art-img {
+  width: 96px;
+  height: 96px;
+  margin: 0;
+  transform: none;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.64));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, opacity 0.2s ease;
+}
+
+.shop-rune-pedestal-btn:is(:hover, :focus-visible):not(.is-sold) .shop-rune-stone-img,
+.shop-item-pedestal-btn:is(:hover, :focus-visible):not(.is-sold) .shop-item-art-img {
+  transform: translateY(-4px) scale(1.08);
+  filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 12px rgba(255, 224, 118, 0.56));
+}
+
+.shop-rune-pedestal-btn.is-sold .shop-card-name,
+.shop-item-pedestal-btn.is-sold .shop-card-name,
+.shop-item-pedestal-btn.is-sold .shop-card-owned {
+  opacity: 0.45;
+}
+
+/* ===== 6. 放大高对比度原生 miniMal 价格按钮（对齐 09_Shop_List1 酒红切角实图按钮） ===== */
+.shop-overlay .shop-price-plate {
+  position: relative;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 138px;
+  height: 48px;
+  padding: 0 18px 3px 14px;
+  flex: none;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.56));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.shop-overlay .shop-price-plate::before {
+  display: none;
+  content: none;
+}
+
+.shop-overlay .shop-price-plate .price-btn-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.shop-display-shelves .shop-price-plate {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px 2px 10px;
+  gap: 7px;
+  margin-top: 0;
+}
+
+.shop-overlay :is(.shop-wall-mount, .shop-rune-pedestal-btn, .shop-item-pedestal-btn):is(:hover, :focus-visible, .is-hover-demo) .shop-price-plate:not(.is-sold, .is-unaffordable) {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(0 7px 12px rgba(0, 0, 0, 0.62)) brightness(1.14);
+}
+
+.shop-overlay .shop-price-plate .price-coin {
+  position: relative;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 #141218);
+}
+
+.shop-display-shelves .shop-price-plate .price-coin {
+  width: 23px;
+  height: 23px;
+}
+
+.shop-overlay .shop-price-plate .price-val {
+  position: relative;
+  z-index: 2;
+  color: #FFF8EC;
+  font-family: var(--font-en);
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  -webkit-text-stroke: 4px #141218;
+  paint-order: stroke fill;
+  text-shadow: 0 2.5px 0 #141218;
+}
+
+.shop-display-shelves .shop-price-plate .price-val {
+  font-size: 24px;
+  -webkit-text-stroke: 3.5px #141218;
+}
+
+.shop-overlay .shop-price-plate.is-unaffordable .price-val {
+  color: #FF8E84;
+}
+
+.shop-overlay .shop-price-plate.is-unaffordable .price-coin {
+  filter: grayscale(0.35) drop-shadow(0 2px 0 #141218);
+}
+
+.shop-overlay .shop-price-plate.is-sold {
+  opacity: 0.72;
+}
+
+.shop-overlay .shop-price-plate.is-sold .price-val {
+  font-family: var(--font-ui);
+  font-size: 19px;
+  color: #B4ABA0;
+  letter-spacing: 2px;
+  -webkit-text-stroke: 3px #141218;
+}
+
+.shop-overlay :is(.shop-wall-mount, .shop-rune-pedestal-btn, .shop-item-pedestal-btn):focus-visible .shop-price-plate {
+  outline: 3px solid #FFE066;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ===== 7. 悬停详情浮窗 & 满槽替换抽屉 ===== */
+.shop-overlay .shop-hover-tip {
+  width: 294px;
+}
+
+.shop-tip-desc {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #D6C5AD;
+  line-height: 1.42;
+}
+
+.shop-display-shelves .shop-rune-swap-drawer {
+  inset: 12px;
+  z-index: 28;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-pattern-bg,
+  .shop-spark,
+  .shop-merchant-anchor:is(.is-cheering, .is-broke) .shop-merchant-img { animation: none; }
+}

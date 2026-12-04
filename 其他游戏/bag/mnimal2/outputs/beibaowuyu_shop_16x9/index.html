@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《背包物语》旅人商店（9分全实图 UIKit 版）</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/shop-display.css" />
+</head>
+<body class="view-screen">
+  <!-- 右上角轻量双视图切换条（?mode=capture 自动隐藏） -->
+  <div class="preview-toolbar" id="previewToolbar" role="toolbar" aria-label="视图切换">
+    <button class="toolbar-btn active" id="btnViewScreen" type="button">旅人商店 (1920×1080)</button>
+    <button class="toolbar-btn" id="btnViewUikit" type="button">UIKit 146件拆件图鉴</button>
+  </div>
+
+  <!-- ================= 视图 A：16:9 旅人商店全实图交互界面 ================= -->
+  <main class="screen-viewport" id="screenViewport">
+    <section class="game-stage" id="gameStage" aria-label="背包物语 旅人商店">
+
+      <section class="shop-overlay" id="shopOverlay" role="dialog" aria-label="旅人商店界面">
+        <img class="shop-bg-img" src="assets/generated/shop_interior_bg_v3.png" alt="" />
+        <div class="shop-ambient-vignette" aria-hidden="true"></div>
+
+        <!-- 1. 顶部 HUD 栏（全实图装配） -->
+        <header class="shop-top-bar">
+          <div class="shop-top-left">
+            <button class="hud-btn back-btn" id="shopBackBtn" type="button" title="返回冒险地图">
+              <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+              <span class="btn-content">
+                <img class="btn-icon-back" src="assets/extracted/icon_back.png" alt="" />
+                <span>返回地图</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="shop-title-ribbon" aria-hidden="true">
+            <img class="ribbon-bg" src="assets/extracted/ribbon_gold_red.png" alt="" />
+            <img class="ribbon-icon" src="assets/extracted/icon_shop_stall.png" alt="" />
+            <span>旅人商店</span>
+          </div>
+
+          <div class="shop-top-right">
+            <div class="shop-gold-pill" id="shopGoldPill" title="当前持有金币">
+              <img class="pill-bg" src="assets/extracted/hud_currency_bg.png" alt="" />
+              <img class="gold-icon" src="assets/extracted/icon_gold.png" alt="金币" />
+              <strong id="shopGoldVal">200</strong>
+            </div>
+
+            <div class="shop-top-runes-dock" title="当前携带符文（上限 5 槽）">
+              <img class="dock-bg" src="assets/extracted/panel_bg.png" alt="" />
+              <img class="dock-deco" src="assets/extracted/panel_deco.png" alt="" />
+              <div class="shop-top-runes-row" id="shopLiveRunesRow"></div>
+            </div>
+
+            <button class="hud-btn" id="shopBagBtn" type="button" title="查看行囊与符文">
+              <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+              <span class="btn-content">
+                <img class="btn-icon-bag" src="assets/extracted/icon_backpack.png" alt="" />
+                <span>行囊</span>
+                <em class="bag-count-badge" id="shopBagCount">3</em>
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <div class="shop-weapon-wall" aria-label="挂墙武器 5件">
+          <div id="shopWeaponsWall"></div>
+        </div>
+
+        <div class="shop-merchant-anchor" id="shopMerchantStage" title="点击与商店掌柜互动">
+          <img class="shop-merchant-img pose-idle" src="assets/generated/merchant_full_v2.png" alt="旅人商店掌柜" />
+        </div>
+        <div class="shop-speech-bubble" id="shopSpeechBubble">
+          <img class="bubble-bg" src="assets/adapted/speech_bubble_parchment.png" alt="" />
+          <p class="shop-speech-text" id="shopSpeechText">随便挑！墙上全是<strong>趁手好货</strong>！</p>
+        </div>
+
+        <div class="shop-floor-actions">
+          <div class="shop-counter-actions">
+            <button class="shop-act-btn" id="shopRefreshBtn" type="button" title="消耗 15 金币重随全部货品">
+              <img class="btn-bg" src="assets/adapted/btn_gold.png" alt="" />
+              <span class="act-label">
+                <img class="act-refresh-icon" src="assets/extracted/icon_refresh_gold.png" alt="" />
+                <span>刷新</span>
+                <em class="act-cost"><img src="assets/extracted/icon_gold.png" alt="" />15</em>
+              </span>
+            </button>
+            <button class="shop-act-btn" id="shopLeaveBtn" type="button" title="离开商店">
+              <img class="btn-bg" src="assets/extracted/btn_crimson.png" alt="" />
+              <span class="act-label">离开商店</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="shop-display-shelves">
+          <section class="shop-runes-mat" aria-labelledby="shopRunesTitle">
+            <h2 class="shop-shelf-title" id="shopRunesTitle">古符文</h2>
+            <img class="shop-shelf-edge" src="assets/adapted/shop_wall_beam.png" alt="" />
+            <div class="shop-runes-row" id="shopRunesRow"></div>
+
+            <!-- 5 槽已满替换抽屉（实图底板） -->
+            <div class="shop-rune-swap-drawer" id="shopRuneSwapDrawer" aria-hidden="true">
+              <img class="swap-bg" src="assets/extracted/panel_bg.png" alt="" />
+              <img class="swap-deco" src="assets/extracted/panel_deco.png" alt="" />
+              <div class="shop-swap-title" id="shopSwapTitle">符文槽已满 · 选择替换</div>
+              <div class="shop-swap-slots" id="shopSwapSlots"></div>
+              <button class="shop-swap-cancel" id="shopSwapCancelBtn" type="button">
+                <img src="assets/extracted/btn_dark.png" alt="" />
+                <span>取消</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="shop-items-tray" aria-labelledby="shopItemsTitle">
+            <h2 class="shop-shelf-title" id="shopItemsTitle">限时道具</h2>
+            <img class="shop-shelf-edge" src="assets/adapted/shop_wall_beam.png" alt="" />
+            <div class="shop-items-row" id="shopItemsRow"></div>
+          </section>
+        </div>
+
+        <!-- 5. 悬停极简详情浮窗（官方 panel_bg + panel_deco + deco_diamond_line） -->
+        <div class="shop-hover-tip" id="shopHoverTip" role="tooltip" aria-hidden="true">
+          <img class="shop-tip-bg" src="assets/extracted/panel_bg.png" alt="" />
+          <img class="shop-tip-deco" src="assets/extracted/panel_deco.png" alt="" />
+          <div class="shop-tip-inner" id="shopHoverTipInner"></div>
+        </div>
+
+        <!-- 6. 购买飘字层 -->
+        <div class="shop-float-layer" id="shopFloatLayer" aria-hidden="true"></div>
+      </section>
+
+      <!-- 行囊查看弹窗 -->
+      <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+        <div class="studio-modal" role="dialog" aria-modal="true">
+          <img class="modal-panel-bg" src="assets/extracted/panel_bg.png" alt="" />
+          <img class="modal-panel-deco" src="assets/extracted/panel_deco.png" alt="" />
+          <button class="modal-close-btn" id="modalCloseBtn" title="关闭">
+            <img src="assets/extracted/btn_close.png" alt="关闭" />
+          </button>
+          <div class="modal-ribbon">
+            <img class="modal-ribbon-bg" src="assets/extracted/panel_ribbon.png" alt="" />
+            <img class="modal-ribbon-icon" src="assets/extracted/icon_backpack.png" alt="" />
+            <h2 class="modal-ribbon-title" id="modalRibbonTitle">冒险者行囊</h2>
+          </div>
+          <div class="modal-body" id="modalBody"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ================= 视图 B：UIKit 146件全套实图拆件图鉴 ================= -->
+  <section class="uikit-view" id="uikitView" aria-label="旅人商店 UIKit 全套拆件图鉴">
+    <header class="uikit-header">
+      <div class="uikit-title-block">
+        <h1>《背包物语》旅人商店 · 9分全实图 UIKit 拆件图鉴</h1>
+        <p>彻底清除全部 SVG 粗制贴图与 CSS 假木箱色块；146 件本地高清 PNG 资产 100% 实景实装、零孤卡、零外链，支持直接导入 Unity / Cocos / Godot。</p>
+      </div>
+      <div class="uikit-stats">
+        <span class="stat-chip">活跃资产总计<strong>146</strong></span>
+        <span class="stat-chip">T1 原包直复<strong>10</strong></span>
+        <span class="stat-chip">T2 PSD无损提取<strong>44</strong></span>
+        <span class="stat-chip">T3 统一精修重构<strong>91</strong></span>
+        <span class="stat-chip">T4 9分场景插画<strong>1</strong></span>
+      </div>
+    </header>
+    <div id="uikitCatalogMount"></div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const stage = document.getElementById('gameStage');
+      const params = new URLSearchParams(window.location.search);
+      const demoMode = params.get('demo') || '';
+      const isCapture = params.get('mode') === 'capture';
+      const initialView = params.get('view') === 'uikit' ? 'uikit' : 'screen';
+
+      if (isCapture) document.body.classList.add('capture-mode');
+
+      /* ================= 1. 双视图切换与 1920×1080 舞台适配 ================= */
+      const btnViewScreen = document.getElementById('btnViewScreen');
+      const btnViewUikit  = document.getElementById('btnViewUikit');
+
+      let currentStageScale = 1;
+      function fitStage() {
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        currentStageScale = scale;
+        stage.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      function setView(view) {
+        const isUikit = view === 'uikit';
+        document.body.classList.toggle('view-uikit', isUikit);
+        document.body.classList.toggle('view-screen', !isUikit);
+        btnViewScreen.classList.toggle('active', !isUikit);
+        btnViewUikit.classList.toggle('active', isUikit);
+        if (!isUikit) fitStage();
+      }
+      btnViewScreen.addEventListener('click', () => setView('screen'));
+      btnViewUikit.addEventListener('click', () => setView('uikit'));
+      setView(initialView);
+
+      /* ================= 2. 84 枚符文 / 10 件武器 / 4 件限时道具数据 ================= */
+      const RUNE_MAX_SLOTS = 5;
+      const SHOP_REFRESH_COST = 15;
+      const RARITY_LABEL = { common: '普通', uncommon: '精良', rare: '稀有', epic: '史诗' };
+      const SLOT_FRAME_BY_RARITY = {
+        common: 'assets/extracted/slot_common.png',
+        uncommon: 'assets/extracted/slot_uncommon.png',
+        rare: 'assets/extracted/slot_rare.png',
+        epic: 'assets/extracted/slot_epic.png'
+      };
+      const RUNE_PALETTE_LABELS = {
+        crimson: '烈焰狂战', amber: '圣光护盾', violet: '虚空灵能',
+        emerald: '自然治愈', teal: '深海共鸣', azure: '奥术冰雷'
+      };
+      const RUNE_RAW_84 = [
+        [60074,'蜈蚣','emerald'], [60075,'衔尾蛇术·右旋','crimson'], [60076,'衔尾蛇术·左旋','teal'], [60077,'增幅','teal'],
+        [60078,'共鸣','teal'], [60079,'弩炮','amber'], [60080,'虚空呼唤','violet'], [60081,'痛苦共享','crimson'],
+        [60082,'三号位加速','amber'], [60083,'四号位强化','crimson'], [60084,'五号位射击','crimson'], [60085,'六号位献祭','azure'],
+        [60086,'七号位不屈','violet'], [60087,'防御姿态','emerald'], [60088,'进攻姿态','amber'], [60089,'动能炸弹','teal'],
+        [60090,'豪猪之术','crimson'], [60091,'背水一战','amber'], [60092,'侵蚀','violet'], [60093,'迟缓','azure'],
+        [60094,'湮灭','violet'], [60095,'恶咒','violet'], [60096,'咒触','violet'], [60097,'末日低语','violet'],
+        [60098,'震颤','amber'], [60099,'重击','amber'], [60100,'碎裂','teal'], [60101,'血肉护盾','emerald'],
+        [60102,'虫巢','emerald'], [60103,'毒爆虫','emerald'], [60104,'钝头箭','emerald'], [60105,'爆炸箭','crimson'],
+        [60106,'神机箭','emerald'], [60107,'时间魔法','azure'], [60108,'觉醒','azure'], [60109,'神罚','azure'],
+        [60110,'暗杀','crimson'], [60111,'飞刀','teal'], [60112,'最后通牒','azure'], [60113,'扩张','teal'],
+        [60114,'回响弹幕','teal'], [60115,'释放','crimson'], [60116,'强化','violet'], [60117,'反击','crimson'],
+        [60118,'附魔','violet'], [60119,'冰霜领域','azure'], [60120,'燃烧领域','crimson'], [60121,'重力领域','violet'],
+        [60122,'磁力','amber'], [60123,'保险','amber'], [60124,'红利','amber'], [60125,'狂战','crimson'],
+        [60126,'坚定姿态','amber'], [60127,'不屈姿态','amber'], [60128,'祝福','emerald'], [60129,'疾行','emerald'],
+        [60130,'神圣弹幕','amber'], [60131,'环绕','teal'], [60132,'灵能法球','violet'], [60133,'灵能感知','teal'],
+        [60134,'灵能沉降','violet'], [60135,'再武装','amber'], [60136,'嘲讽','amber'], [60137,'不稳定造物','crimson'],
+        [60138,'威吓','violet'], [60139,'易伤','crimson'], [60140,'时间锁链','azure'], [60141,'仪式匕首','crimson'],
+        [60142,'追踪弹幕','teal'], [60143,'致命一击','crimson'], [60144,'剧毒打击','emerald'], [60145,'感染打击','emerald'],
+        [60146,'动能打击','teal'], [60147,'燃烧打击','crimson'], [60148,'幸运打击','amber'], [60149,'治愈打击','emerald'],
+        [60150,'眩晕打击','amber'], [60151,'沉默打击','violet'], [60152,'跃迁射击','azure'], [60153,'处决打击','crimson'],
+        [60154,'闪电打击','azure'], [60155,'灵能逸散','teal'], [60156,'神圣祝福','emerald'], [60157,'硬化','amber']
+      ];
+      const RUNE_DEFS = RUNE_RAW_84.map(([id, name, aura]) => ({
+        id: String(id), numId: id, name, aura,
+        paletteLabel: RUNE_PALETTE_LABELS[aura] || aura,
+        icon: `assets/runes/${id}.png`
+      }));
+      const RUNE_BY_ID = Object.fromEntries(RUNE_DEFS.map(r => [r.id, r]));
+
+      const SHOP_WEAPON_POOL = [
+        { id: 'dagger',        name: '弯月短刃',   rarity: 'common',   size: '1×2', dmg: 7,  price: 24, icon: 'assets/reused/item_dagger.png' },
+        { id: 'venom_arrow',   name: '淬毒羽箭',   rarity: 'rare',     size: '1×2', dmg: 8,  price: 30, icon: 'assets/reused/item_venom_arrow.png' },
+        { id: 'short_sword',   name: '精钢短剑',   rarity: 'uncommon', size: '1×2', dmg: 9,  price: 32, icon: 'assets/reused/item_short_sword.png' },
+        { id: 'hunter_bow',    name: '游侠猎弓',   rarity: 'uncommon', size: '1×3', dmg: 12, price: 42, icon: 'assets/reused/item_hunter_bow.png' },
+        { id: 'spear',         name: '破甲骑枪',   rarity: 'rare',     size: '1×3', dmg: 14, price: 46, icon: 'assets/reused/item_spear.png' },
+        { id: 'magic_staff',   name: '奥术魔杖',   rarity: 'rare',     size: '1×3', dmg: 13, price: 48, icon: 'assets/reused/item_magic_staff.png' },
+        { id: 'battle_axe',    name: '狂战重斧',   rarity: 'rare',     size: '2×2', dmg: 18, price: 58, icon: 'assets/reused/item_battle_axe.png' },
+        { id: 'skull_staff',   name: '冥骸法杖',   rarity: 'epic',     size: '1×3', dmg: 16, price: 64, icon: 'assets/reused/item_skull_staff.png' },
+        { id: 'crystal_sword', name: '晶辉大剑',   rarity: 'epic',     size: '1×3', dmg: 19, price: 68, icon: 'assets/reused/item_crystal_sword.png' },
+        { id: 'trident_gold',  name: '雷鸣三叉戟', rarity: 'epic',     size: '2×2', dmg: 20, price: 75, icon: 'assets/reused/item_trident_gold.png' }
+      ];
+
+      const SHOP_TIMED_ITEMS = [
+        { id: 'tome_double',  name: '倍伤秘典',   price: 30, icon: 'assets/extracted/item_tome_double.png',  effectShort: '指定武器本轮伤害 <strong>×2</strong>' },
+        { id: 'scarf_flame',  name: '烈焰战巾',   price: 25, icon: 'assets/extracted/item_scarf_flame.png',  effectShort: '指定武器本轮伤害 <strong>+15</strong>' },
+        { id: 'war_horn',     name: '战吼号角',   price: 38, icon: 'assets/extracted/item_war_horn.png',     effectShort: '全包武器本轮伤害 <strong>×1.5</strong>' },
+        { id: 'lucky_clover', name: '幸运四叶草', price: 48, icon: 'assets/extracted/item_lucky_clover.png', effectShort: '指定武器本轮伤害 <strong>×3</strong>' }
+      ];
+
+      const MERCHANT_QUIPS = [
+        '欢迎光临！墙上全是<strong>趁手好货</strong>！',
+        '刚收来一批遗迹<strong>古符文</strong>，看看合眼缘不？',
+        '带两件<strong>限时道具</strong>上战场，稳赚不赔！',
+        '点我可不打折哦，挑中了直接拿走！'
+      ];
+
+      /* ================= 3. 玩家与商店状态 ================= */
+      const playerState = {
+        gold: 200,
+        bag: [
+          { name: '游侠猎弓', rarity: 'uncommon', icon: 'assets/reused/item_hunter_bow.png' },
+          { name: '淬毒羽箭', rarity: 'rare',     icon: 'assets/reused/item_venom_arrow.png' },
+          { name: '疾风皮靴', rarity: 'common',   icon: 'assets/extracted/item_ranger_boots.png' }
+        ],
+        runes: ['60084', '60085', '60086', '60087', null],
+        timedStock: { tome_double: 2, scarf_flame: 2, war_horn: 1, lucky_clover: 1 }
+      };
+
+      const shopState = {
+        weapons: [],
+        runes: [],
+        items: [],
+        pendingSwapRuneIdx: -1,
+        lastNewRuneSlot: -1,
+        quipCursor: 0
+      };
+
+      /* ================= 4. Web Audio 极简音效 ================= */
+      const ShopSFX = (() => {
+        let ctx = null;
+        function ensure() {
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              ctx = new AC();
+            }
+            if (ctx.state === 'suspended') ctx.resume();
+            return ctx;
+          } catch (_) { return null; }
+        }
+        return {
+          coinBuy() {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            [987.77, 1318.51, 1567.98].forEach((freq, i) => {
+              const o = ac.createOscillator(), g = ac.createGain();
+              o.type = i === 0 ? 'triangle' : 'sine';
+              o.frequency.setValueAtTime(freq, now + i * 0.055);
+              g.gain.setValueAtTime(0.001, now + i * 0.055);
+              g.gain.linearRampToValueAtTime(0.11, now + i * 0.055 + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.24);
+              o.connect(g).connect(ac.destination);
+              o.start(now + i * 0.055); o.stop(now + i * 0.055 + 0.26);
+            });
+          },
+          refresh() {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            [330, 440, 554.37, 659.25].forEach((freq, i) => {
+              const o = ac.createOscillator(), g = ac.createGain();
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(freq, now + i * 0.04);
+              g.gain.setValueAtTime(0.08, now + i * 0.04);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.14);
+              o.connect(g).connect(ac.destination);
+              o.start(now + i * 0.04); o.stop(now + i * 0.04 + 0.16);
+            });
+          },
+          deny() {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(170, now);
+            o.frequency.exponentialRampToValueAtTime(115, now + 0.18);
+            g.gain.setValueAtTime(0.09, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            o.connect(g).connect(ac.destination);
+            o.start(now); o.stop(now + 0.21);
+          }
+        };
+      })();
+
+      /* ================= 5. DOM 引用与交互逻辑 ================= */
+      const shopGoldPill       = document.getElementById('shopGoldPill');
+      const shopGoldVal        = document.getElementById('shopGoldVal');
+      const shopBagCount       = document.getElementById('shopBagCount');
+      const shopSpeechText     = document.getElementById('shopSpeechText');
+      const shopMerchantStage  = document.getElementById('shopMerchantStage');
+      const shopLiveRunesRow   = document.getElementById('shopLiveRunesRow');
+      const shopWeaponsWall    = document.getElementById('shopWeaponsWall');
+      const shopRunesRow       = document.getElementById('shopRunesRow');
+      const shopItemsRow       = document.getElementById('shopItemsRow');
+      const shopRuneSwapDrawer = document.getElementById('shopRuneSwapDrawer');
+      const shopSwapTitle      = document.getElementById('shopSwapTitle');
+      const shopSwapSlots      = document.getElementById('shopSwapSlots');
+      const shopHoverTip       = document.getElementById('shopHoverTip');
+      const shopHoverTipInner  = document.getElementById('shopHoverTipInner');
+      const shopFloatLayer     = document.getElementById('shopFloatLayer');
+      const modalBackdrop      = document.getElementById('modalBackdrop');
+      const modalRibbonTitle   = document.getElementById('modalRibbonTitle');
+      const modalBody          = document.getElementById('modalBody');
+
+      function setShopSpeech(html) { shopSpeechText.innerHTML = html; }
+
+      let merchantTimer = null;
+      function animateMerchant(mode) {
+        if (merchantTimer) clearTimeout(merchantTimer);
+        shopMerchantStage.classList.remove('is-cheering', 'is-broke');
+        void shopMerchantStage.offsetWidth;
+        if (mode === 'happy') {
+          shopMerchantStage.classList.add('is-cheering');
+          merchantTimer = setTimeout(() => shopMerchantStage.classList.remove('is-cheering'), 920);
+        } else {
+          shopMerchantStage.classList.add('is-broke');
+          merchantTimer = setTimeout(() => shopMerchantStage.classList.remove('is-broke'), 460);
+        }
+      }
+
+      function bumpShopGold(isPoor = false) {
+        shopGoldPill.classList.remove('is-bump', 'is-poor');
+        void shopGoldPill.offsetWidth;
+        shopGoldPill.classList.add(isPoor ? 'is-poor' : 'is-bump');
+        setTimeout(() => shopGoldPill.classList.remove('is-bump', 'is-poor'), 380);
+      }
+
+      function showShopTip(anchorEl, html) {
+        if (!anchorEl) return;
+        shopHoverTipInner.innerHTML = html;
+        const stageRect = stage.getBoundingClientRect();
+        const rect = anchorEl.getBoundingClientRect();
+        const scale = currentStageScale || 1;
+        let cx = (rect.left + rect.width * 0.5 - stageRect.left) / scale;
+        let topY = (rect.top - stageRect.top) / scale - 10;
+        cx = Math.max(176, Math.min(1744, cx));
+        if (topY < 186) topY = (rect.bottom - stageRect.top) / scale + 150;
+        shopHoverTip.style.left = `${cx}px`;
+        shopHoverTip.style.top = `${topY}px`;
+        shopHoverTip.classList.add('is-open');
+        shopHoverTip.setAttribute('aria-hidden', 'false');
+      }
+
+      function hideShopTip() {
+        shopHoverTip.classList.remove('is-open');
+        shopHoverTip.setAttribute('aria-hidden', 'true');
+      }
+
+      function spawnShopFloat(anchorEl, text, isWarn = false) {
+        if (!anchorEl) return;
+        const stageRect = stage.getBoundingClientRect();
+        const rect = anchorEl.getBoundingClientRect();
+        const scale = currentStageScale || 1;
+        const el = document.createElement('div');
+        el.className = 'shop-float-pop' + (isWarn ? ' is-warn' : '');
+        el.style.left = `${(rect.left + rect.width * 0.5 - stageRect.left) / scale}px`;
+        el.style.top = `${(rect.top + rect.height * 0.36 - stageRect.top) / scale}px`;
+        el.textContent = text;
+        shopFloatLayer.appendChild(el);
+        setTimeout(() => el.remove(), 950);
+      }
+
+      function buildPricePlateHtml(price, sold, poor) {
+        if (sold) {
+          return `<span class="shop-price-plate is-sold"><span class="price-val">已售</span></span>`;
+        }
+        return `
+          <span class="shop-price-plate${poor ? ' is-unaffordable' : ''}">
+            <img class="price-coin" src="assets/extracted/icon_gold.png" alt="" />
+            <span class="price-val">${price}</span>
+          </span>
+        `;
+      }
+
+      function rollShopStock(isInitialShowcase = false) {
+        if (isInitialShowcase) {
+          const ids = ['battle_axe', 'trident_gold', 'crystal_sword', 'hunter_bow', 'skull_staff'];
+          shopState.weapons = ids.map(id => ({ ...SHOP_WEAPON_POOL.find(w => w.id === id), sold: false }));
+          const rIds = ['60112', '60120', '60149'];
+          const rPrices = [55, 58, 48];
+          shopState.runes = rIds.map((id, i) => ({ rune: RUNE_BY_ID[id], price: rPrices[i], sold: false }));
+          shopState.items = SHOP_TIMED_ITEMS.map(it => ({ ...it, sold: false }));
+          return;
+        }
+        shopState.weapons = [...SHOP_WEAPON_POOL].sort(() => Math.random() - 0.5).slice(0, 5).map(w => ({ ...w, sold: false }));
+        const unequipped = RUNE_DEFS.filter(r => !playerState.runes.includes(r.id));
+        const pool = (unequipped.length >= 3 ? [...unequipped] : [...RUNE_DEFS]).sort(() => Math.random() - 0.5);
+        const rPrices = [48, 55, 62];
+        shopState.runes = pool.slice(0, 3).map((r, i) => ({ rune: r, price: rPrices[i], sold: false }));
+        shopState.items = SHOP_TIMED_ITEMS.map(it => ({ ...it, sold: false }));
+      }
+
+      function closeRuneSwapDrawer() {
+        shopState.pendingSwapRuneIdx = -1;
+        shopRuneSwapDrawer.classList.remove('is-open');
+        shopRuneSwapDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      function openRuneSwapDrawer(shopRuneIdx) {
+        const entry = shopState.runes[shopRuneIdx];
+        if (!entry) return;
+        hideShopTip();
+        shopState.pendingSwapRuneIdx = shopRuneIdx;
+        shopSwapTitle.textContent = `符文槽已满 · 替换以购入【${entry.rune.name}】`;
+        shopSwapSlots.innerHTML = playerState.runes.map((rid, slotIdx) => {
+          const r = RUNE_BY_ID[rid];
+          return `
+            <button class="shop-swap-slot-btn" data-slot="${slotIdx}" type="button">
+              <img class="swap-slot-frame" src="assets/extracted/slot_empty.png" alt="" />
+              <img class="swap-rune-img" src="${r ? r.icon : ''}" alt="${r ? r.name : ''}" />
+              <span>${r ? r.name : '空'}</span>
+            </button>
+          `;
+        }).join('');
+        shopSwapSlots.querySelectorAll('.shop-swap-slot-btn').forEach(btn => {
+          btn.addEventListener('click', () => finalizeRunePurchase(shopRuneIdx, Number(btn.dataset.slot), btn));
+        });
+        shopRuneSwapDrawer.classList.add('is-open');
+        shopRuneSwapDrawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function finalizeRunePurchase(idx, targetSlotIdx, anchorEl) {
+        const entry = shopState.runes[idx];
+        if (!entry || entry.sold) return;
+        if (playerState.gold < entry.price) {
+          ShopSFX.deny(); bumpShopGold(true); animateMerchant('broke');
+          setShopSpeech(`差几个金币！需要 <strong>${entry.price}</strong> 金币！`);
+          spawnShopFloat(anchorEl, '金币不足!', true);
+          return;
+        }
+        playerState.gold -= entry.price;
+        playerState.runes[targetSlotIdx] = entry.rune.id;
+        entry.sold = true;
+        shopState.lastNewRuneSlot = targetSlotIdx;
+        closeRuneSwapDrawer();
+        hideShopTip();
+        ShopSFX.coinBuy(); bumpShopGold(false); animateMerchant('happy');
+        setShopSpeech(`成交！<strong>【${entry.rune.name}】</strong>已镶入第 ${targetSlotIdx + 1} 槽！`);
+        spawnShopFloat(anchorEl, `-${entry.price} · +${entry.rune.name}`);
+        renderShopAll();
+      }
+
+      function buildWeaponTipHtml(w) {
+        return `
+          <div class="shop-tip-head">
+            <span class="shop-tip-name">${w.name}</span>
+            <span class="shop-tip-badge ${w.rarity}">${RARITY_LABEL[w.rarity]} · ${w.size}</span>
+          </div>
+          <div class="shop-tip-body">
+            <img src="assets/extracted/icon_atk.png" alt="" />
+            <span>基础伤害 <strong>${w.dmg}</strong></span>
+          </div>
+          <img class="shop-tip-divider" src="assets/extracted/deco_diamond_line.png" alt="" />
+          <div class="shop-tip-foot">
+            <span>背包武器</span>
+            <em>点击购入 · ${w.price} 金币</em>
+          </div>
+        `;
+      }
+
+      function buildRuneTipHtml(entry) {
+        const r = entry.rune;
+        return `
+          <div class="shop-tip-head">
+            <span class="shop-tip-name">${r.name}</span>
+            <span class="shop-tip-badge rune">${r.paletteLabel}</span>
+          </div>
+          <div class="shop-tip-body">
+            <span>古符文石 · 收入顶部 5 槽符文栏</span>
+          </div>
+          <img class="shop-tip-divider" src="assets/extracted/deco_diamond_line.png" alt="" />
+          <div class="shop-tip-foot">
+            <span>#${r.numId}</span>
+            <em>点击购入 · ${entry.price} 金币</em>
+          </div>
+        `;
+      }
+
+      function buildItemTipHtml(it) {
+        const owned = playerState.timedStock[it.id] || 0;
+        return `
+          <div class="shop-tip-head">
+            <span class="shop-tip-name">${it.name}</span>
+            <span class="shop-tip-badge item">持有 ×${owned}</span>
+          </div>
+          <div class="shop-tip-body">
+            <span>${it.effectShort}</span>
+          </div>
+          <img class="shop-tip-divider" src="assets/extracted/deco_diamond_line.png" alt="" />
+          <div class="shop-tip-foot">
+            <span>限时战斗道具</span>
+            <em>点击购入 · ${it.price} 金币</em>
+          </div>
+        `;
+      }
+
+      function renderShopAll() {
+        shopGoldVal.textContent = playerState.gold;
+        shopBagCount.textContent = playerState.bag.length;
+
+        shopLiveRunesRow.innerHTML = playerState.runes.map((rid, i) => {
+          const r = rid && RUNE_BY_ID[rid];
+          const isNew = i === shopState.lastNewRuneSlot;
+          return r
+            ? `<div class="shop-mini-rune${isNew ? ' is-new' : ''}" title="${r.name}">
+                 <img class="mini-slot-bg" src="assets/extracted/slot_empty.png" alt="" />
+                 <img class="mini-rune-img" src="${r.icon}" alt="${r.name}" />
+               </div>`
+            : `<div class="shop-mini-rune is-empty" title="空符文槽">
+                 <img class="mini-slot-bg" src="assets/extracted/slot_empty.png" alt="" />
+                 <span class="mini-empty-plus">+</span>
+               </div>`;
+        }).join('');
+
+        // 木墙直挂武器
+        shopWeaponsWall.innerHTML = shopState.weapons.map((w, idx) => {
+          const poor = !w.sold && playerState.gold < w.price;
+          return `
+            <button class="shop-wall-mount slot-${idx}${w.sold ? ' is-sold' : ''}" data-widx="${idx}" type="button" aria-label="${w.name}">
+              <span class="shop-weapon-display">
+                <img class="shop-hung-weapon" src="${w.icon}" alt="" />
+              </span>
+              ${buildPricePlateHtml(w.price, w.sold, poor)}
+            </button>
+          `;
+        }).join('');
+
+        // 符文搁板
+        shopRunesRow.innerHTML = shopState.runes.map((entry, idx) => {
+          const r = entry.rune;
+          const poor = !entry.sold && playerState.gold < entry.price;
+          return `
+            <button class="shop-rune-pedestal-btn${entry.sold ? ' is-sold' : ''}" data-ridx="${idx}" type="button" aria-label="${r.name}">
+              <img class="shop-rune-stone-img" src="${r.icon}" alt="" />
+              ${buildPricePlateHtml(entry.price, entry.sold, poor)}
+            </button>
+          `;
+        }).join('');
+
+        // 限时道具搁板
+        shopItemsRow.innerHTML = shopState.items.map((it, idx) => {
+          const poor = !it.sold && playerState.gold < it.price;
+          return `
+            <button class="shop-item-pedestal-btn${it.sold ? ' is-sold' : ''}" data-iidx="${idx}" type="button" aria-label="${it.name}">
+              <img class="shop-item-art-img" src="${it.icon}" alt="" />
+              ${buildPricePlateHtml(it.price, it.sold, poor)}
+            </button>
+          `;
+        }).join('');
+
+        // 绑定武器
+        shopWeaponsWall.querySelectorAll('.shop-wall-mount').forEach(btn => {
+          const w = shopState.weapons[Number(btn.dataset.widx)];
+          btn.addEventListener('mouseenter', () => { if (!w.sold) showShopTip(btn, buildWeaponTipHtml(w)); });
+          btn.addEventListener('mouseleave', hideShopTip);
+          btn.addEventListener('click', () => {
+            if (w.sold) return;
+            if (playerState.gold < w.price) {
+              ShopSFX.deny(); bumpShopGold(true); animateMerchant('broke');
+              setShopSpeech(`差一点金币！<strong>${w.name}</strong> 要 <strong>${w.price}</strong> 金币！`);
+              spawnShopFloat(btn, '金币不足!', true);
+              return;
+            }
+            if (playerState.bag.length >= 12) {
+              ShopSFX.deny(); animateMerchant('broke');
+              setShopSpeech('行囊装满 <strong>12 / 12</strong> 啦！');
+              spawnShopFloat(btn, '行囊已满!', true);
+              return;
+            }
+            playerState.gold -= w.price;
+            playerState.bag.push({ name: w.name, rarity: w.rarity, icon: w.icon });
+            w.sold = true;
+            shopState.lastNewRuneSlot = -1;
+            hideShopTip();
+            ShopSFX.coinBuy(); bumpShopGold(false); animateMerchant('happy');
+            setShopSpeech(`好眼光！<strong>【${w.name}】</strong>取下来装袋啦！`);
+            spawnShopFloat(btn, `-${w.price} · +${w.name}`);
+            renderShopAll();
+          });
+        });
+
+        // 绑定符文
+        shopRunesRow.querySelectorAll('.shop-rune-pedestal-btn').forEach(btn => {
+          const idx = Number(btn.dataset.ridx);
+          const entry = shopState.runes[idx];
+          btn.addEventListener('mouseenter', () => { if (!entry.sold) showShopTip(btn, buildRuneTipHtml(entry)); });
+          btn.addEventListener('mouseleave', hideShopTip);
+          btn.addEventListener('click', () => {
+            if (entry.sold) return;
+            if (playerState.gold < entry.price) {
+              ShopSFX.deny(); bumpShopGold(true); animateMerchant('broke');
+              setShopSpeech(`金币不够！<strong>${entry.rune.name}</strong> 要 <strong>${entry.price}</strong> 金币！`);
+              spawnShopFloat(btn, '金币不足!', true);
+              return;
+            }
+            const emptyIdx = playerState.runes.indexOf(null);
+            if (emptyIdx >= 0) finalizeRunePurchase(idx, emptyIdx, btn);
+            else openRuneSwapDrawer(idx);
+          });
+        });
+
+        // 绑定限时道具
+        shopItemsRow.querySelectorAll('.shop-item-pedestal-btn').forEach(btn => {
+          const it = shopState.items[Number(btn.dataset.iidx)];
+          btn.addEventListener('mouseenter', () => { if (!it.sold) showShopTip(btn, buildItemTipHtml(it)); });
+          btn.addEventListener('mouseleave', hideShopTip);
+          btn.addEventListener('click', () => {
+            if (it.sold) return;
+            if (playerState.gold < it.price) {
+              ShopSFX.deny(); bumpShopGold(true); animateMerchant('broke');
+              setShopSpeech(`金币不够！<strong>${it.name}</strong> 要 <strong>${it.price}</strong> 金币！`);
+              spawnShopFloat(btn, '金币不足!', true);
+              return;
+            }
+            playerState.gold -= it.price;
+            playerState.timedStock[it.id] = (playerState.timedStock[it.id] || 0) + 1;
+            it.sold = true;
+            shopState.lastNewRuneSlot = -1;
+            hideShopTip();
+            ShopSFX.coinBuy(); bumpShopGold(false); animateMerchant('happy');
+            setShopSpeech(`爽快！<strong>【${it.name}】</strong>已添至 <strong>×${playerState.timedStock[it.id]}</strong>！`);
+            spawnShopFloat(btn, `-${it.price} · ${it.name} +1`);
+            renderShopAll();
+          });
+        });
+      }
+
+      /* ================= 6. 行囊弹窗与按钮绑定 ================= */
+      function openBackpackModal() {
+        let cells = '';
+        for (let i = 0; i < 12; i++) {
+          const it = playerState.bag[i];
+          cells += it
+            ? `<div class="bp-modal-cell has-item">
+                 <img class="slot-bg" src="${SLOT_FRAME_BY_RARITY[it.rarity] || 'assets/extracted/slot_common.png'}" alt="" />
+                 <img class="slot-glow-img" src="assets/extracted/slot_glow.png" alt="" />
+                 <img class="slot-item-img" src="${it.icon}" alt="${it.name}" />
+                 <span class="slot-item-label">${it.name}</span>
+               </div>`
+            : `<div class="bp-modal-cell"><img class="slot-bg" src="assets/extracted/slot_empty.png" alt="" /></div>`;
+        }
+        const eqCount = playerState.runes.filter(Boolean).length;
+        const runeCells = playerState.runes.map(id => {
+          const r = id && RUNE_BY_ID[id];
+          return r
+            ? `<div class="bp-rune-slot" title="${r.name}">
+                 <img class="bp-rune-slot-bg" src="assets/extracted/slot_empty.png" alt="" />
+                 <img class="bp-rune-icon" src="${r.icon}" alt="${r.name}" />
+               </div>`
+            : `<div class="bp-rune-slot">
+                 <img class="bp-rune-slot-bg" src="assets/extracted/slot_empty.png" alt="" />
+                 <span class="bp-rune-empty">+</span>
+               </div>`;
+        }).join('');
+        modalRibbonTitle.textContent = `冒险者行囊 (${playerState.bag.length} / 12)`;
+        modalBody.innerHTML = `
+          <div class="bp-modal-grid">${cells}</div>
+          <div class="bp-runes-section">
+            <div class="bp-runes-heading">当前携带符文（${eqCount} / ${RUNE_MAX_SLOTS}）</div>
+            <div class="bp-runes-strip">${runeCells}</div>
+          </div>
+        `;
+        modalBackdrop.classList.add('open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+      document.getElementById('shopBagBtn').addEventListener('click', openBackpackModal);
+      document.getElementById('shopSwapCancelBtn').addEventListener('click', closeRuneSwapDrawer);
+
+      function handleLeaveClick(e) {
+        if (params.get('from') === 'map') {
+          window.location.href = '../beibaowuyu_map_16x9/index.html';
+        } else {
+          setShopSpeech('欢迎下次再来光顾！');
+          spawnShopFloat(e.currentTarget, '独立商店预览模式');
+        }
+      }
+      document.getElementById('shopBackBtn').addEventListener('click', handleLeaveClick);
+      document.getElementById('shopLeaveBtn').addEventListener('click', handleLeaveClick);
+
+      shopMerchantStage.addEventListener('click', () => {
+        animateMerchant('happy');
+        setShopSpeech(MERCHANT_QUIPS[shopState.quipCursor % MERCHANT_QUIPS.length]);
+        shopState.quipCursor++;
+      });
+
+      document.getElementById('shopRefreshBtn').addEventListener('click', e => {
+        if (playerState.gold < SHOP_REFRESH_COST) {
+          ShopSFX.deny(); bumpShopGold(true); animateMerchant('broke');
+          setShopSpeech(`刷新货架要 <strong>${SHOP_REFRESH_COST}</strong> 金币！`);
+          spawnShopFloat(e.currentTarget, '金币不足!', true);
+          return;
+        }
+        playerState.gold -= SHOP_REFRESH_COST;
+        closeRuneSwapDrawer();
+        hideShopTip();
+        shopState.lastNewRuneSlot = -1;
+        rollShopStock(false);
+        ShopSFX.refresh(); bumpShopGold(false); animateMerchant('happy');
+        setShopSpeech('哗啦！全换上一批<strong>新鲜好货</strong>！');
+        spawnShopFloat(e.currentTarget, `-${SHOP_REFRESH_COST} · 已刷新`);
+        renderShopAll();
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (modalBackdrop.classList.contains('open')) closeModal();
+          else if (shopState.pendingSwapRuneIdx >= 0) closeRuneSwapDrawer();
+        }
+      });
+
+      /* ================= 7. UIKit 146件拆件图鉴渲染 ================= */
+      const UIKIT_SECTIONS = [
+        {
+          title: '核心实景与手绘木作陈设组件（8 件）',
+          cols: 'cols-4',
+          items: [
+            { tier: 't4', label: 'T4 9分场景', name: '旅人商店室内木屋', path: 'assets/generated/shop_interior_bg_v3.png', size: '1672×941 PNG', desc: '木墙陈列区与放有货箱、麻袋和卷布的石板地面。' },
+            { tier: 't3', label: 'T3 实景木作重构', name: '贯通全场手绘橡木大柜台', path: 'assets/adapted/shop_counter_oak.png', size: '1848×392 PNG', desc: '直接取样实景横梁螺旋端块与烤核桃竖板重制，彻底取代旧版 CSS 矩形色块。' },
+            { tier: 't3', label: 'T3 实景木作重构', name: '深胡桃木切角武器挂墙盾牌', path: 'assets/adapted/shop_weapon_plaque.png', size: '248×216 PNG', desc: '手绘深胡桃木板 + 铜铆钉 + 双实木挂钩，叠加原包金角内框，让 5 件武器立体凸显。' },
+            { tier: 't3', label: 'T3 实景木作重构', name: '橡木搁板', path: 'assets/adapted/shop_wall_beam.png', size: '1120×28 PNG', desc: '用于承托古符文和限时道具。' },
+            { tier: 't3', label: 'T3 实景木作重构', name: '皇家紫绒古符文展示托盘', path: 'assets/adapted/shop_rune_tray.png', size: '596×304 PNG', desc: '深木边框 + 紫金切角内框 + 3 处烫金符文底座环，取代旧版 CSS 渐变框。' },
+            { tier: 't3', label: 'T3 实景木作重构', name: '雕花橡木限时道具展示托盘', path: 'assets/adapted/shop_item_tray.png', size: '732×304 PNG', desc: '暖橡木斜切唇边 + 暗皮革木底 + 4 处圆垫阴影，呈现商业级商铺陈列质感。' },
+            { tier: 't3', label: 'T3 统一调色', name: '羊皮纸左尾对话气泡', path: 'assets/adapted/speech_bubble_parchment.png', size: '382×83 PNG', desc: '基于 00_3_Component_1.psd 原生气泡轮廓精修为暖白羊皮纸质感，零 CSS 三角拼凑。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '绯红金边折角店招丝带', path: 'assets/extracted/ribbon_gold_red.png', size: '653×112 PNG', desc: '提取自 00_2_Component.psd，双侧金菱形装饰，升级替换旧版暗灰丝带。' }
+          ]
+        },
+        {
+          title: '掌柜与商店摆件（5 件）',
+          cols: 'cols-5',
+          items: [
+            { tier: 't4', label: 'T4 风格补件', name: '旅人商店掌柜', path: 'assets/generated/merchant_full_v2.png', size: '394×500 PNG', desc: '沿用金发、绿衣和蓝围巾，绘制新的全身迎客姿态。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '旧版掌柜·成交欢呼姿态', path: 'assets/extracted/merchant_cheer.png', size: '548×338 PNG', desc: '从原 PSD 隐藏手势图层合成的双臂张开姿态。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '木质铁箍商铺宝箱', path: 'assets/extracted/prop_wood_chest.png', size: '169×162 PNG', desc: '提取自 09_Shop_List_01.psd，置于橡木柜台左端呼应旅人商铺氛围。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '满溢星纹金币钱袋', path: 'assets/extracted/prop_gold_pouch.png', size: '232×177 PNG', desc: '提取自 09_Shop_List3.psd，彻底取代旧版粗制 SVG 账本与扁平椭圆金币。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '闪耀堆叠星纹金币', path: 'assets/extracted/prop_gold_stacks.png', size: '190×177 PNG', desc: '提取自 09_Shop_List3.psd，与金币袋成组陈列于柜台桌面。' }
+          ]
+        },
+        {
+          title: '纹章挂旗、分区铭牌与全态立体按钮 / 价签牌（12 件）',
+          cols: 'cols-4',
+          items: [
+            { tier: 't2', label: 'T2 PSD提取', name: '绯红金边圣剑纹章挂旗', path: 'assets/extracted/banner_crimson_crest.png', size: '200×206 PNG', desc: '提取自 00_2_Component.psd，彻底取代旧版 CSS clip-path 假红毯。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '紫晶菱角分区铭牌', path: 'assets/extracted/plaque_purple.png', size: '507×100 PNG', desc: '提取自 00_2_Component.psd，用于中区「古符文」托盘标题铭牌。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '暖木菱角分区铭牌', path: 'assets/extracted/plaque_tan.png', size: '555×98 PNG', desc: '提取自 00_2_Component.psd，用于右区「限时道具」托盘标题铭牌。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '顶部金币资源底条', path: 'assets/extracted/hud_currency_bg.png', size: '251×63 PNG', desc: '提取自 00_5_Component.psd，原生 HUD 金币容器底板。' },
+            { tier: 't3', label: 'T3 统一精修', name: '琥珀金立体主按钮', path: 'assets/adapted/btn_gold.png', size: '361×127 PNG', desc: '用于左下「刷新货架」核心消费按钮。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '酒红立体主按钮', path: 'assets/extracted/btn_crimson.png', size: '361×127 PNG', desc: '原生粗黑描边酒红立体按钮，用于「离开商店」并与红旗呼应。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '深炭次级导航按钮', path: 'assets/extracted/btn_dark.png', size: '551×107 PNG', desc: '用于顶部「返回地图」「行囊」及符文替换取消按钮。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '通用关闭按钮（红底×）', path: 'assets/extracted/btn_close.png', size: '103×105 PNG', desc: '用于行囊弹窗右上关闭按钮。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '默认暖棕立体价签牌', path: 'assets/extracted/btn_small_brown.png', size: '129×68 PNG', desc: '提取自 00_1_Component.psd，取代旧版 CSS 纸片价签。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '悬停流金高亮价签牌', path: 'assets/extracted/btn_small_yellow.png', size: '129×68 PNG', desc: '提取自 00_1_Component.psd，商品悬停时亮起金光反馈。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '金币不足警示红价签牌', path: 'assets/extracted/btn_small_red.png', size: '129×68 PNG', desc: '提取自 00_1_Component.psd，余额低于标价时自动警示。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '已售灰石价签牌', path: 'assets/extracted/btn_small_gray.png', size: '129×68 PNG', desc: '提取自 00_1_Component.psd，商品购入售罄后置灰展示。' }
+          ]
+        },
+        {
+          title: '弹窗浮窗 9-Slice 容器、品阶格框与属性灵光特效（16 件）',
+          cols: 'cols-4',
+          items: [
+            { tier: 't2', label: 'T2 PSD提取', name: '深炭主面板外框', path: 'assets/extracted/panel_bg.png', size: '855×748 PNG', desc: '用于悬停详情浮窗、右上符文栏、替换抽屉与行囊弹窗底板。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '切角细线内装饰框', path: 'assets/extracted/panel_deco.png', size: '815×705 PNG', desc: '叠加于 panel_bg.png 内部构成经典 miniMal 切角双框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '弹窗标题菱角横幅', path: 'assets/extracted/panel_ribbon.png', size: '555×98 PNG', desc: '用于行囊查看弹窗顶部标题条。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '暖棕菱形分割装饰线', path: 'assets/extracted/deco_diamond_line.png', size: '448×39 PNG', desc: '用于商品悬停浮窗属性与价格底栏的视觉分割。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '普通品阶八角格框', path: 'assets/extracted/slot_common.png', size: '189×189 PNG', desc: '行囊弹窗中普通装备底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '精良品阶八角格框', path: 'assets/extracted/slot_uncommon.png', size: '189×189 PNG', desc: '行囊弹窗中精良装备底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '稀有品阶八角格框', path: 'assets/extracted/slot_rare.png', size: '189×189 PNG', desc: '行囊弹窗中稀有装备底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '史诗品阶八角格框', path: 'assets/extracted/slot_epic.png', size: '189×189 PNG', desc: '行囊弹窗中史诗装备底框。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '空槽深炭八角格框', path: 'assets/extracted/slot_empty.png', size: '150×150 PNG', desc: '用于顶部 5 槽符文栏、替换抽屉与行囊空位。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '格框金光选中外环', path: 'assets/extracted/slot_glow.png', size: '174×174 PNG', desc: '行囊格位悬停时的金色描边发光环。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '普通银白灵光', path: 'assets/extracted/fx_glow_common.png', size: '157×156 PNG', desc: '提取自 00_5_Component_2.psd，普通武器墙面灵光。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '精良翡翠灵光', path: 'assets/extracted/fx_glow_uncommon.png', size: '157×156 PNG', desc: '提取自 00_5_Component_2.psd，精良武器与自然符文灵光。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '稀有冰蓝灵光', path: 'assets/extracted/fx_glow_rare.png', size: '157×156 PNG', desc: '提取自 00_5_Component_2.psd，稀有武器与冰雷/深海符文灵光。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '史诗秘紫灵光', path: 'assets/extracted/fx_glow_epic.png', size: '157×156 PNG', desc: '提取自 00_5_Component_2.psd，史诗武器与虚空符文灵光。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '圣光流金灵光', path: 'assets/extracted/fx_glow_gold.png', size: '157×156 PNG', desc: '提取自 00_5_Component_2.psd，圣光符文与限时道具背光。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '烈焰赤红灵光', path: 'assets/extracted/fx_glow_crimson.png', size: '157×156 PNG', desc: '提取自 00_5_Component_2.psd，烈焰狂战符文背光。' }
+          ]
+        },
+        {
+          title: '系统功能图标（6 件）',
+          cols: 'cols-6',
+          items: [
+            { tier: 't2', label: 'T2 PSD提取', name: '红白棚商铺图标', path: 'assets/extracted/icon_shop_stall.png', size: '127×111 PNG', desc: '店招横幅徽标。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '星纹金币图标', path: 'assets/extracted/icon_gold.png', size: '52×52 PNG', desc: '顶栏、价签与刷新扣费。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '返回箭头图标', path: 'assets/extracted/icon_back.png', size: '57×80 PNG', desc: '顶部返回地图按钮。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '冒险皮质行囊', path: 'assets/extracted/icon_backpack.png', size: '94×87 PNG', desc: '顶栏行囊入口与弹窗。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '攻击伤害图标', path: 'assets/extracted/icon_atk.png', size: '70×69 PNG', desc: '武器详情浮窗伤害标。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '流金刷新旋钮', path: 'assets/extracted/icon_refresh_gold.png', size: '72×72 PNG', desc: '刷新货架按钮图标。' }
+          ]
+        },
+        {
+          title: '10 件 512px 奇幻武器库与 5 件限时 / 初始行囊道具（15 件）',
+          cols: 'cols-5',
+          items: [
+            ...SHOP_WEAPON_POOL.map(w => ({
+              tier: 't1', label: 'T1 原包直复', name: w.name, path: w.icon, size: '512×512 PNG',
+              desc: `${RARITY_LABEL[w.rarity]} · ${w.size} · 伤害 ${w.dmg} · 售价 ${w.price} 金币。`
+            })),
+            { tier: 't2', label: 'T2 PSD提取', name: '倍伤秘典', path: 'assets/extracted/item_tome_double.png', size: '102×113 PNG', desc: '限时战斗道具（×2 伤害）。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '烈焰战巾', path: 'assets/extracted/item_scarf_flame.png', size: '121×108 PNG', desc: '限时战斗道具（+15 伤害）。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '战吼号角', path: 'assets/extracted/item_war_horn.png', size: '126×91 PNG', desc: '限时战斗道具（全包 ×1.5）。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '幸运四叶草', path: 'assets/extracted/item_lucky_clover.png', size: '101×117 PNG', desc: '限时战斗道具（×3 伤害）。' },
+            { tier: 't2', label: 'T2 PSD提取', name: '疾风皮靴', path: 'assets/extracted/item_ranger_boots.png', size: '141×139 PNG', desc: '玩家初始行囊装备展示件。' }
+          ]
+        }
+      ];
+
+      function renderUikitCatalog() {
+        const mount = document.getElementById('uikitCatalogMount');
+        const sectionsHtml = UIKIT_SECTIONS.map(sec => `
+          <section class="uikit-section">
+            <h2 class="uikit-section-title">${sec.title}</h2>
+            <div class="uikit-grid ${sec.cols}">
+              ${sec.items.map(it => `
+                <article class="uikit-card">
+                  <div class="uikit-thumb">
+                    <span class="uikit-tier-badge tier-${it.tier}">${it.label}</span>
+                    <img src="${it.path}" alt="${it.name}" loading="lazy" />
+                  </div>
+                  <div class="uikit-meta">
+                    <h3>${it.name}</h3>
+                    <code>${it.path} · ${it.size}</code>
+                    <p>${it.desc}</p>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+        `).join('');
+
+        const runesHtml = `
+          <section class="uikit-section">
+            <h2 class="uikit-section-title">84 枚全套 miniMal 刻纹古符文石货池（T3 统一精修 · 256×256 PNG · 14×6 零孤卡）</h2>
+            <div class="uikit-runes-strip">
+              ${RUNE_DEFS.map(r => `
+                <div class="uikit-rune-mini" title="#${r.numId} ${r.name} (${r.paletteLabel})">
+                  <img src="${r.icon}" alt="${r.name}" loading="lazy" />
+                  <span>${r.name}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+
+        mount.innerHTML = sectionsHtml + runesHtml;
+      }
+
+      /* ================= 8. 启动初始化与截图演示模式 ================= */
+      rollShopStock(true);
+      renderShopAll();
+      renderUikitCatalog();
+
+      if (demoMode === 'hover') {
+        requestAnimationFrame(() => {
+          const btn = shopWeaponsWall.querySelector('.shop-wall-mount.slot-1');
+          if (btn) {
+            btn.classList.add('is-hover-demo');
+            showShopTip(btn, buildWeaponTipHtml(shopState.weapons[1]));
+          }
+        });
+      } else if (demoMode === 'cheer') {
+        requestAnimationFrame(() => {
+          shopState.weapons[0].sold = true;
+          shopState.runes[0].sold = true;
+          shopState.items[0].sold = true;
+          playerState.gold = 57;
+          playerState.bag.push({ name: '狂战重斧', rarity: 'rare', icon: 'assets/reused/item_battle_axe.png' });
+          playerState.runes[4] = '60112';
+          shopState.lastNewRuneSlot = 4;
+          renderShopAll();
+          shopMerchantStage.classList.add('is-cheering');
+          setShopSpeech('好眼光！<strong>三样宝贝</strong>都包好啦！');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import { _decorator, instantiate, Node, Prefab } from "cc";
+import { WECHAT } from "cc/env";
 import { oops } from "db://oops-framework/core/Oops";
 import { CCView } from "db://oops-framework/module/common/CCView";
 import { ecs } from "db://oops-framework/libs/ecs/ECS";
@@ -9,6 +10,7 @@ import { MainMenuBll } from "../bll/MainMenuBll";
 import { ColorConst } from "../../common/config/ColorConst";
 import { lang } from "../../common/Language";
 import { MainMenuSnakeView } from "./MainMenuSnakeView";
+import { PlatformEvent } from "../../../platForm/PlatformEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -29,6 +31,7 @@ export class MainMenuView extends CCView<MainMenu> {
         this.createSnake();
         const business = this.ent.getBusiness<MainMenuBll>(MainMenuBll);
         this.getNode("btnContinue").active = business.canContinue();
+        this.getNode("btnGameCommunity").active = WECHAT;
         business.playMenuMusic();
         this.update(0);
     }
@@ -98,5 +101,9 @@ export class MainMenuView extends CCView<MainMenu> {
     }
 
     reset() {
+    }
+
+    btnGameCommunity() {
+        this.dispatchEvent(PlatformEvent.OpenGameCommunity);
     }
 }

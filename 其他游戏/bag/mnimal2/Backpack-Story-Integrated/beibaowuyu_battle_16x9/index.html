@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《背包物语》熔岩裂谷 · 齐射战斗与上滑行囊编辑 (16:9 UIKit)</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- 右上角轻量视图切换条（?mode=capture 截图模式自动隐藏） -->
+  <div class="preview-toolbar" id="previewToolbar" role="toolbar" aria-label="视图切换">
+    <button class="toolbar-btn active" id="btnViewScreen" type="button">战斗界面 (1920×1080)</button>
+    <button class="toolbar-btn" id="btnViewUikit" type="button">UIKit 拆件图鉴</button>
+  </div>
+
+  <!-- ================= VIEW A: 16:9 全屏熔岩裂谷 · 战斗与上滑式背包编辑 ================= -->
+  <div class="screen-viewport" id="screenViewport">
+    <main class="game-stage" id="gameStage">
+
+      <!-- 镜头震动与电影推近摄像机层（点击攻击时平滑拉近聚焦对决，受击时叠加方向性顿帧震屏） -->
+      <div class="camera-shake-layer" id="cameraShakeLayer">
+        <div class="battle-camera-rig" id="battleCameraRig">
+          <!-- 全幅 1920×1080 原生 miniMal 熔岩裂谷战场 -->
+          <img class="world-bg-img" src="assets/extracted/bg_battle_fire_16x9.png" alt="熔岩裂谷战场" />
+          <div class="world-vignette"></div>
+
+          <!-- 微光火山火星粒子层 -->
+          <div class="ember-layer" aria-hidden="true">
+            <span class="ember-dot" style="left: 160px; top: 820px; width: 7px; height: 7px; animation-delay: 0s;"></span>
+            <span class="ember-dot" style="left: 265px; top: 690px; width: 5px; height: 5px; animation-delay: 1.3s;"></span>
+            <span class="ember-dot" style="left: 880px; top: 195px; width: 6px; height: 6px; animation-delay: 0.7s;"></span>
+            <span class="ember-dot" style="left: 1060px; top: 168px; width: 5px; height: 5px; animation-delay: 2.1s;"></span>
+            <span class="ember-dot" style="left: 1675px; top: 760px; width: 7px; height: 7px; animation-delay: 1.6s;"></span>
+            <span class="ember-dot" style="left: 1790px; top: 620px; width: 5px; height: 5px; animation-delay: 2.8s;"></span>
+          </div>
+
+          <!-- 上半纯粹战场舞台（进入编辑态时平滑上移淡出；点击攻击时拉近居中放大） -->
+          <div class="battle-upper-layer" id="battleUpperLayer">
+            <section class="duel-stage" id="duelStage" aria-label="实时对决舞台">
+              <div class="combatant-actor player" id="playerActor">
+                <div class="actor-shadow" id="playerShadow"></div>
+                <div class="actor-rig" id="playerRig">
+                  <img class="actor-sprite" id="playerSprite" src="assets/extracted/hero_archer.png" alt="我方英雄" />
+                </div>
+              </div>
+              <div class="combatant-actor enemy" id="enemyActor" title="点击切换标靶外观（骑枪兵 / 骸骨领主）">
+                <div class="actor-shadow" id="enemyShadow"></div>
+                <div class="actor-rig" id="enemyRig">
+                  <img class="actor-sprite" id="enemySprite" src="assets/extracted/enemy_lancer.png" alt="演练标靶" />
+                </div>
+                <div class="dummy-dmg-pill is-zero" id="dummyDmgPill"><span>累计</span><strong id="dummyTotalDmg">0</strong></div>
+              </div>
+              <canvas class="fx-canvas" id="fxCanvas" width="1240" height="440" aria-hidden="true"></canvas>
+              <div class="fx-layer" id="fxLayer"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- 攻击演绎态：电影宽银幕黑边、重击闪光、连击计数与底部齐射序列条 -->
+      <div class="cinema-bar top" aria-hidden="true"></div>
+      <div class="cinema-bar bottom" aria-hidden="true"></div>
+      <div class="cinema-impact-flash" id="cinemaImpactFlash" aria-hidden="true"></div>
+      <div class="cinema-combo-hud" id="cinemaComboHud" aria-hidden="true">
+        <div class="combo-count-row">
+          <strong class="combo-num" id="cinemaComboNum">0</strong>
+          <span class="combo-unit">HIT</span>
+        </div>
+        <div class="combo-dmg-pill">
+          <img src="assets/extracted/icon_atk.png" alt="" />
+          <span id="cinemaBurstDmg">0</span>
+        </div>
+      </div>
+      <div class="cinema-salvo-strip" id="cinemaSalvoStrip" aria-hidden="true"></div>
+
+      <!-- 顶部浮动导航与中央标题横幅 -->
+      <header class="arena-top-bar">
+        <div class="arena-top-left">
+          <button class="hud-btn" id="btnBackMap" type="button" title="返回冒险地图">
+            <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+            <span class="btn-content">
+              <img class="btn-icon-back" src="assets/extracted/icon_back.png" alt="" />
+              <span>返回地图</span>
+            </span>
+          </button>
+          <div class="gold-pill" title="当前金币">
+            <img src="assets/extracted/icon_gold.png" alt="金币" />
+            <span id="hudGoldVal">120</span>
+          </div>
+          <div class="gold-pill" id="battleHeroHealth" hidden>
+            <span id="battleHeroHealthText" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="stage-ribbon">
+          <img class="ribbon-bg" src="assets/extracted/panel_ribbon.png" alt="" />
+          <span class="stage-ribbon-title" id="stageRibbonTitle">熔岩裂谷</span>
+        </div>
+      </header>
+
+      <!-- 左翼：纯美术限时道具栏（2×2 展示美术，点击弹小飘窗查看与使用，亦可直接拖拽至武器） -->
+      <aside class="edit-side-panel items-wing-panel" id="itemsWingPanel" aria-label="限时道具栏">
+        <img class="bp-panel-bg" src="assets/extracted/panel_bg.png" alt="" />
+        <img class="bp-panel-deco" src="assets/extracted/panel_deco.png" alt="" />
+        <div class="side-panel-head">
+          <div class="side-head-left">
+            <span class="side-title">限时道具</span>
+          </div>
+          <button class="side-mini-btn" id="btnRefillItems" type="button">补充</button>
+        </div>
+        <div class="side-tray">
+          <div class="timed-art-grid" id="timedItemsList"></div>
+        </div>
+      </aside>
+
+      <!-- 右翼：纯美术五槽永久符文栏（最多镶嵌 5 枚刻纹符文石，点击弹小飘窗查看/卸下/镶嵌） -->
+      <aside class="edit-side-panel rune-wing-panel" id="runeWingPanel" aria-label="符文栏">
+        <img class="bp-panel-bg" src="assets/extracted/panel_bg.png" alt="" />
+        <img class="bp-panel-deco" src="assets/extracted/panel_deco.png" alt="" />
+        <div class="side-panel-head">
+          <div class="side-head-left">
+            <span class="side-title">符文</span>
+          </div>
+          <span class="side-count-pill" id="runeActiveCount">5 / 5</span>
+        </div>
+        <div class="side-tray">
+          <div class="rune-altar-grid" id="runeSlotsGrid"></div>
+        </div>
+      </aside>
+
+      <!-- 唯一居中「我方行囊」（战斗时居下，点击编辑时与左右两翼同步平滑上移，零弹窗！） -->
+      <section class="backpack-anchor" id="backpackAnchor" aria-label="我方行囊">
+        <div class="armed-target-banner" id="armedTargetBanner">
+          <span id="armedBannerText">请点击行囊内的武器施加道具</span>
+          <button type="button" id="btnCancelArm">取消</button>
+        </div>
+        <div class="studio-panel" id="playerBagPanel">
+          <img class="bp-panel-bg" src="assets/extracted/panel_bg.png" alt="" />
+          <img class="bp-panel-deco" src="assets/extracted/panel_deco.png" alt="" />
+          <div class="bp-panel-head">
+            <div class="bp-title-group">
+              <img src="assets/extracted/icon_backpack.png" alt="" />
+              <span class="bp-title-text" id="playerBagTitle">我方行囊 · 18/24</span>
+            </div>
+            <div class="bp-head-right">
+              <div class="bp-sum-pill">
+                <img src="assets/extracted/icon_atk.png" alt="" />
+                <strong id="bagTotalDmgPill">79</strong>
+              </div>
+            </div>
+          </div>
+          <div class="bp-tray">
+            <div class="bp-grid-canvas" id="playerGridCanvas">
+              <div class="bp-empty-cells" id="playerEmptyCells"></div>
+              <div class="bp-items-layer" id="playerItemsLayer"></div>
+              <div class="bp-empty-hint" id="liveBagEmptyHint" style="display: none;">行囊为空 · 从下方货架拖入或点击武器</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 战斗态：居中齐平双主按钮栏（编辑态自动向下滑出） -->
+      <div class="battle-action-bar" id="battleActionBar">
+        <button class="ctrl-btn" id="btnOpenEditor" type="button">
+          <img class="btn-bg" src="assets/adapted/btn_gold.png" alt="" />
+          <span class="ctrl-inner">
+            <img class="edit-bag-icon" src="assets/extracted/icon_backpack.png" alt="" />
+            <span>打开背包编辑</span>
+          </span>
+        </button>
+        <button class="ctrl-btn is-attack-hero" id="btnAttack" type="button">
+          <img class="btn-bg" src="assets/extracted/btn_crimson.png" alt="" />
+          <span class="ctrl-inner">
+            <img class="btn-icon-atk" src="assets/extracted/icon_atk.png" alt="" />
+            <span id="btnAttackLabel">攻击</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- 编辑态：三翼上滑式编辑区（左侧功能钮 | 中央真实占格尺寸左右滑动 8 件随机货架 | 右侧完成/取消钮） -->
+      <section class="edit-drawer" id="editDrawer" aria-label="底部上滑武器编辑区" aria-hidden="true">
+
+        <!-- 左侧功能按钮翼 -->
+        <div class="drawer-wing left">
+          <button class="ed-cta-btn" id="btnShelfReroll" type="button">
+            <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+            <span>刷新 8 件</span>
+          </button>
+          <button class="ed-cta-btn" id="btnEditorReset" type="button">
+            <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+            <span>恢复预设</span>
+          </button>
+          <button class="ed-cta-btn" id="btnEditorClear" type="button">
+            <img class="btn-bg" src="assets/extracted/btn_crimson.png" alt="" />
+            <span>清空行囊</span>
+          </button>
+        </div>
+
+        <!-- 中央左右滑动 16×3 可自定义摆放货架背包（随机 8 件，拿走即消耗，支持与上方行囊双向互拖） -->
+        <div class="shelf-center-panel" id="shelfCenterPanel">
+          <img class="bp-panel-bg" src="assets/extracted/panel_bg.png" alt="" />
+          <img class="bp-panel-deco" src="assets/extracted/panel_deco.png" alt="" />
+
+          <div class="drawer-head">
+            <div class="drawer-head-left">
+              <span class="drawer-title">随机武器货架（16×3）</span>
+              <span class="shelf-count-pill">剩余 <strong id="shelfRemainCount">8</strong> 件</span>
+            </div>
+            <div class="editor-key-hints">
+              <span><b class="key-cap">左右滑动</b>拖空白格/滚轮</span>
+              <span><b class="key-cap">自由互拖</b>双背包自定义摆放</span>
+              <span><b class="key-cap">右键 / R</b>旋转</span>
+            </div>
+          </div>
+
+          <div class="shelf-tray-shell">
+            <button class="shelf-scroll-btn" id="btnShelfScrollLeft" type="button" aria-label="向左滑动货架">‹</button>
+            <div class="shelf-tray-viewport" id="shelfViewport">
+              <div class="shelf-track">
+                <div class="shelf-grid-canvas" id="shelfGridCanvas">
+                  <div class="shelf-empty-cells" id="shelfEmptyCells"></div>
+                  <div class="shelf-items-layer" id="shelfItemsLayer"></div>
+                  <div class="shelf-empty-hint" id="shelfEmptyHint" style="display: none;">货架已取空 · 点击左侧「刷新 8 件」随机补货</div>
+                </div>
+              </div>
+            </div>
+            <button class="shelf-scroll-btn" id="btnShelfScrollRight" type="button" aria-label="向右滑动货架">›</button>
+          </div>
+        </div>
+
+        <!-- 右侧确认/取消按钮翼 -->
+        <div class="drawer-wing right">
+          <button class="ed-cta-btn is-primary" id="btnEditorApply" type="button">
+            <img class="btn-bg" src="assets/adapted/btn_gold.png" alt="" />
+            <span>完成编辑</span>
+          </button>
+          <button class="ed-cta-btn" id="btnEditorCancel" type="button">
+            <img class="btn-bg" src="assets/extracted/btn_dark.png" alt="" />
+            <span>取消</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 拖拽跟随虚影层 -->
+      <div class="drag-ghost" id="dragGhost"></div>
+
+      <!-- 点击道具 / 符文弹出的精致小飘窗 -->
+      <div class="detail-popover" id="detailPopover" role="dialog" aria-hidden="true"></div>
+
+      <!-- 极简悬浮详情弹窗（仅名称、品质、占格与伤害） -->
+      <div class="item-tooltip" id="itemTooltip" role="tooltip" aria-hidden="true">
+        <div class="tt-head">
+          <span class="tt-name" id="ttName">冥火猎弓</span>
+          <div class="tt-badges">
+            <span class="tt-chip rare" id="ttRarity">稀有</span>
+            <span class="tt-chip dim" id="ttSize">4格 · 2×3</span>
+          </div>
+        </div>
+        <div class="tt-dmg-row">
+          <img src="assets/extracted/icon_atk.png" alt="" />
+          <span id="ttDmgLabel">基础伤害</span>
+          <strong id="ttDmg">12</strong>
+        </div>
+        <div class="tt-buff-note" id="ttBuffNote" style="display: none;"></div>
+        <div class="tt-shape-row" id="ttShapeRow"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ================= VIEW B: UIKIT 活跃拆件资产图鉴 ================= -->
+  <section class="uikit-view" id="uikitView" aria-label="UIKit 资产图鉴">
+    <div class="uikit-header">
+      <div>
+        <h1>《背包物语》<span>战斗、限时道具与 84 枚符文 UIKit 资产图鉴</span></h1>
+        <p>本地图鉴包含武器、4 件限时道具和 84 枚 miniMal 刻纹符文石。</p>
+      </div>
+      <div class="uikit-stats">
+        <div class="stat-chip"><span>活跃拆件</span><strong>120</strong></div>
+        <div class="stat-chip"><span>T1/T4 武器</span><strong>10</strong></div>
+        <div class="stat-chip"><span>T2 提取</span><strong>25</strong></div>
+        <div class="stat-chip"><span>T3 适配</span><strong>85</strong></div>
+      </div>
+    </div>
+    <div id="uikitCatalogRoot"></div>
+  </section>
+
+  <script src="../beibaowuyu_game/run.js"></script>
+  <script src="../beibaowuyu_game/weapons.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 1. 武器图鉴 ================= */
+      const RARITY_LABEL = { common: '普通', uncommon: '精良', rare: '稀有', epic: '史诗' };
+      const ITEMS = WeaponCatalog.BY_ID;
+      const ITEM_LIST = WeaponCatalog.LIST;
+      const SHELF_MAX_COUNT = 8;
+      const SHELF_COLS = 16;
+      const SHELF_ROWS = 3;
+      const SHELF_CELL = 86;
+      const SHELF_GAP = 7;
+      const SHELF_STEP = SHELF_CELL + SHELF_GAP;
+
+      /* ================= 1B. 限时道具（4 件，单轮消耗）与永久符文（6 枚刻纹石 · 上限镶嵌 5 槽） ================= */
+      const RUNE_MAX_SLOTS = 5;
+
+      const TIMED_ITEMS = [
+        {
+          id: 'tome_double',
+          name: '倍伤秘典',
+          accent: 'purple',
+          targetMode: 'weapon',
+          tempMult: 2,
+          tempAdd: 0,
+          defaultStock: 2,
+          icon: 'assets/extracted/item_tome_double.png',
+          effectHtml: '使指定武器本轮伤害 <strong>×2</strong>，下次攻击后自动失效。'
+        },
+        {
+          id: 'scarf_flame',
+          name: '烈焰战巾',
+          accent: 'flame',
+          targetMode: 'weapon',
+          tempMult: 1,
+          tempAdd: 15,
+          defaultStock: 2,
+          icon: 'assets/extracted/item_scarf_flame.png',
+          effectHtml: '使指定武器本轮伤害 <strong>+15</strong>，下次攻击后自动失效。'
+        },
+        {
+          id: 'war_horn',
+          name: '战吼号角',
+          accent: 'gold',
+          targetMode: 'global',
+          globalMult: 1.5,
+          defaultStock: 1,
+          icon: 'assets/extracted/item_war_horn.png',
+          effectHtml: '本轮全包所有武器伤害 <strong>×1.5</strong>，下次攻击后自动失效。'
+        },
+        {
+          id: 'lucky_clover',
+          name: '幸运四叶草',
+          accent: 'green',
+          targetMode: 'weapon',
+          tempMult: 3,
+          tempAdd: 0,
+          defaultStock: 1,
+          icon: 'assets/extracted/item_lucky_clover.png',
+          effectHtml: '使指定武器本轮伤害 <strong>×3</strong>，下次攻击后自动失效。'
+        }
+      ];
+
+      /* ================= 1C. 全部 84 枚 miniMal 刻纹符文石实装（60074–60157，当前仅实装外观与槽位，符文效果暂不生效） ================= */
+      const RUNE_PALETTE_LABELS = {
+        crimson: '烈焰狂战',
+        amber:   '圣光护盾',
+        violet:  '虚空灵能',
+        emerald: '自然治愈',
+        teal:    '深海共鸣',
+        azure:   '奥术冰雷'
+      };
+
+      const RUNE_RAW_84 = [
+        [60074,'蜈蚣','emerald'], [60075,'衔尾蛇术·右旋','crimson'], [60076,'衔尾蛇术·左旋','teal'], [60077,'增幅','teal'],
+        [60078,'共鸣','teal'], [60079,'弩炮','amber'], [60080,'虚空呼唤','violet'], [60081,'痛苦共享','crimson'],
+        [60082,'三号位加速','amber'], [60083,'四号位强化','crimson'], [60084,'五号位射击','crimson'], [60085,'六号位献祭','azure'],
+        [60086,'七号位不屈','violet'], [60087,'防御姿态','emerald'], [60088,'进攻姿态','amber'], [60089,'动能炸弹','teal'],
+        [60090,'豪猪之术','crimson'], [60091,'背水一战','amber'], [60092,'侵蚀','violet'], [60093,'迟缓','azure'],
+        [60094,'湮灭','violet'], [60095,'恶咒','violet'], [60096,'咒触','violet'], [60097,'末日低语','violet'],
+        [60098,'震颤','amber'], [60099,'重击','amber'], [60100,'碎裂','teal'], [60101,'血肉护盾','emerald'],
+        [60102,'虫巢','emerald'], [60103,'毒爆虫','emerald'], [60104,'钝头箭','emerald'], [60105,'爆炸箭','crimson'],
+        [60106,'神机箭','emerald'], [60107,'时间魔法','azure'], [60108,'觉醒','azure'], [60109,'神罚','azure'],
+        [60110,'暗杀','crimson'], [60111,'飞刀','teal'], [60112,'最后通牒','azure'], [60113,'扩张','teal'],
+        [60114,'回响弹幕','teal'], [60115,'释放','crimson'], [60116,'强化','violet'], [60117,'反击','crimson'],
+        [60118,'附魔','violet'], [60119,'冰霜领域','azure'], [60120,'燃烧领域','crimson'], [60121,'重力领域','violet'],
+        [60122,'磁力','amber'], [60123,'保险','amber'], [60124,'红利','amber'], [60125,'狂战','crimson'],
+        [60126,'坚定姿态','amber'], [60127,'不屈姿态','amber'], [60128,'祝福','emerald'], [60129,'疾行','emerald'],
+        [60130,'神圣弹幕','amber'], [60131,'环绕','teal'], [60132,'灵能法球','violet'], [60133,'灵能感知','teal'],
+        [60134,'灵能沉降','violet'], [60135,'再武装','amber'], [60136,'嘲讽','amber'], [60137,'不稳定造物','crimson'],
+        [60138,'威吓','violet'], [60139,'易伤','crimson'], [60140,'时间锁链','azure'], [60141,'仪式匕首','crimson'],
+        [60142,'追踪弹幕','teal'], [60143,'致命一击','crimson'], [60144,'剧毒打击','emerald'], [60145,'感染打击','emerald'],
+        [60146,'动能打击','teal'], [60147,'燃烧打击','crimson'], [60148,'幸运打击','amber'], [60149,'治愈打击','emerald'],
+        [60150,'眩晕打击','amber'], [60151,'沉默打击','violet'], [60152,'跃迁射击','azure'], [60153,'处决打击','crimson'],
+        [60154,'闪电打击','azure'], [60155,'灵能逸散','teal'], [60156,'神圣祝福','emerald'], [60157,'硬化','amber']
+      ];
+
+      const RUNE_DEFS = RUNE_RAW_84.map(([id, name, aura]) => ({
+        id: String(id),
+        numId: id,
+        name,
+        aura,
+        paletteLabel: RUNE_PALETTE_LABELS[aura] || aura,
+        icon: `assets/runes/${id}.png`
+      }));
+
+      const RUNE_BY_ID = Object.fromEntries(RUNE_DEFS.map(r => [r.id, r]));
+      const RUNE_STORAGE_KEY = 'beibaowuyu_runes_v1';
+
+      const params = new URLSearchParams(window.location.search);
+      const adventure = Adventure.enabled ? Adventure.load() : null;
+      const encounter = adventure?.encounter;
+      if (Adventure.enabled && !['enemy', 'boss'].includes(encounter?.type)) {
+        Adventure.go(adventure ? 'map' : 'title');
+        return;
+      }
+      const ownedWeapons = new Map(adventure?.weapons.map(w => [w.id, w]));
+      let battleFinished = false;
+      let roundDamage = 0;
+      const isCaptureMode = params.get('mode') === 'capture';
+      const initialView = params.get('view') === 'uikit' ? 'uikit' : 'screen';
+      const captureModal = params.get('modal') || '';
+      const capturePop = params.get('pop') || '';
+      const captureCinema = params.get('cinema') || '';
+      const runesParam = params.get('runes');
+
+      function loadSharedRunes() {
+        const fallback = ['60084', '60085', '60086', '60087', null];
+        if (isCaptureMode && runesParam === null) return fallback;
+        if (runesParam !== null) {
+          const parsed = runesParam.split(',').slice(0, RUNE_MAX_SLOTS).map(v => (v && RUNE_BY_ID[v]) ? v : null);
+          while (parsed.length < RUNE_MAX_SLOTS) parsed.push(null);
+          return parsed;
+        }
+        try {
+          const saved = JSON.parse(localStorage.getItem(RUNE_STORAGE_KEY) || 'null');
+          if (Array.isArray(saved) && saved.length === RUNE_MAX_SLOTS) {
+            return saved.map(v => (v && RUNE_BY_ID[String(v)]) ? String(v) : null);
+          }
+        } catch (_) {}
+        return fallback;
+      }
+
+      function saveSharedRunes(slots) {
+        if (adventure) return;
+        if (isCaptureMode) return;
+        try { localStorage.setItem(RUNE_STORAGE_KEY, JSON.stringify(slots)); } catch (_) {}
+      }
+
+      function serializeRunes(slots) {
+        return slots.map(v => v || '').join(',');
+      }
+
+      const ITEM_STORAGE_KEY = 'beibaowuyu_items_v1';
+      const itemsParam = params.get('items');
+
+      function loadSharedItems() {
+        const stock = { tome_double: 2, scarf_flame: 2, war_horn: 1, lucky_clover: 1 };
+        if (isCaptureMode && !itemsParam) return stock;
+        if (itemsParam) {
+          itemsParam.split(',').forEach(pair => {
+            const [k, v] = pair.split(':');
+            const n = Number(v);
+            if (k && Object.prototype.hasOwnProperty.call(stock, k) && Number.isFinite(n) && n >= 0) {
+              stock[k] = Math.floor(n);
+            }
+          });
+          return stock;
+        }
+        try {
+          const saved = JSON.parse(localStorage.getItem(ITEM_STORAGE_KEY) || 'null');
+          if (saved && typeof saved === 'object') {
+            Object.keys(stock).forEach(k => {
+              const n = Number(saved[k]);
+              if (Number.isFinite(n) && n >= 0) stock[k] = Math.floor(n);
+            });
+          }
+        } catch (_) {}
+        return stock;
+      }
+
+      let consumableStock = adventure ? { ...adventure.stock } : loadSharedItems();
+      let roundGlobalBuff = Boolean(encounter?.globalBuff); // 战吼号角：本轮全包 ×1.5（单轮限时）
+      // 最多可镶嵌 5 枚符文（与大地图宝箱节点实时联动同步；点击空槽可任选全部 84 枚符文）
+      let placedRuneSlots = adventure ? [...adventure.runes] : loadSharedRunes();
+      const recentDroppedRuneIds = new Set();
+      let armedConsumableId = null;
+      let activePopover = null; // { kind: 'item' | 'rune' | 'rune-pick', id?: string, slotIdx?: number, anchorEl }
+
+      /* ================= 2. 英雄预设行囊与标靶外观 ================= */
+      const HEROES = {
+        archer: {
+          id: 'archer', name: '射手 · 密林游侠', sprite: 'assets/extracted/hero_archer.png',
+          bag: WeaponCatalog.BATTLE_STANDALONE_BAGS.archer
+        },
+        warrior: {
+          id: 'warrior', name: '战士 · 铁血战卫', sprite: 'assets/extracted/hero_warrior.png',
+          bag: WeaponCatalog.BATTLE_STANDALONE_BAGS.warrior
+        },
+        mage: {
+          id: 'mage', name: '法师 · 秘法学者', sprite: 'assets/extracted/hero_mage.png',
+          bag: WeaponCatalog.BATTLE_STANDALONE_BAGS.mage
+        }
+      };
+
+      const DUMMIES = {
+        lancer: { id: 'lancer', name: '遗迹骑枪兵', sprite: 'assets/extracted/enemy_lancer.png', isBoss: false },
+        boss:   { id: 'boss',   name: '遗迹骸骨领主', sprite: 'assets/extracted/boss_skeleton.png', isBoss: true }
+      };
+
+      const GRID_COLS = 6;
+      const GRID_ROWS = 4;
+      const CELL_SIZE = 99;
+      const CELL_GAP = 8;
+      const CELL_STEP = CELL_SIZE + CELL_GAP;
+
+      const savedHeroBags = {
+        archer:  HEROES.archer.bag.map(x => ({ ...x })),
+        warrior: HEROES.warrior.bag.map(x => ({ ...x })),
+        mage:    HEROES.mage.bag.map(x => ({ ...x }))
+      };
+
+      /* ================= 3. 几何与伤害结算辅助 ================= */
+      function cloneBag(list) {
+        return list
+          .filter(x => ITEMS[x.itemId])
+          .map(x => ({
+            itemId: x.itemId,
+            c: x.c,
+            r: x.r,
+            rot: WeaponCatalog.normalizeRot(x.rot),
+            tempMult: x.tempMult || 1,
+            tempAdd: x.tempAdd || 0
+          }));
+      }
+
+      function getDims(def, rot) {
+        return WeaponCatalog.getDims(def, rot);
+      }
+
+      function hasPlacedRune(runeId) {
+        return placedRuneSlots.includes(runeId);
+      }
+
+      function getFirstFiringEntry(bagEntries) {
+        if (!bagEntries || bagEntries.length === 0) return null;
+        let best = bagEntries[0];
+        for (let i = 1; i < bagEntries.length; i++) {
+          const e = bagEntries[i];
+          if (e.r < best.r || (e.r === best.r && e.c < best.c)) best = e;
+        }
+        return best;
+      }
+
+      function computeWeaponStats(entry, inPlayerBag = true) {
+        const def = ITEMS[entry.itemId];
+        const base = ownedWeapons.get(entry.itemId)?.dmg ?? def.dmg;
+        if (!inPlayerBag) {
+          return { base, effDmg: base, isBoosted: false, tempTags: [], notes: [] };
+        }
+        // 注：全部 84 枚符文已实装外观与槽位，当前阶段按需求暂不施加任何符文数值效果！
+        const notes = [];
+        const tempAdd = entry.tempAdd || 0;
+        const tempMult = entry.tempMult || 1;
+        const tempTags = [];
+        if (tempMult > 1) {
+          tempTags.push({ label: `×${tempMult} 限时`, kind: 'mult' });
+          notes.push(`限时 ×${tempMult}`);
+        }
+        if (tempAdd > 0) {
+          tempTags.push({ label: `+${tempAdd} 限时`, kind: 'add' });
+          notes.push(`限时 +${tempAdd}`);
+        }
+
+        const globalMult = roundGlobalBuff ? 1.5 : 1;
+        if (roundGlobalBuff) {
+          notes.push('战吼 ×1.5');
+        }
+
+        const effDmg = Math.round((base + tempAdd) * tempMult * globalMult);
+        return {
+          base,
+          effDmg,
+          isBoosted: effDmg > base,
+          tempTags,
+          notes
+        };
+      }
+
+      function summarizeBag(bagEntries) {
+        let cells = 0, dmg = 0;
+        bagEntries.forEach(entry => {
+          const def = ITEMS[entry.itemId];
+          if (!def) return;
+          cells += def.cellCount;
+          dmg += computeWeaponStats(entry, true).effDmg;
+        });
+        return { cells, dmg, count: bagEntries.length };
+      }
+
+      function clearAllTimedBuffsAfterAttack() {
+        let hadAny = roundGlobalBuff;
+        roundGlobalBuff = false;
+        getCurrentBag().forEach(entry => {
+          if ((entry.tempMult && entry.tempMult > 1) || (entry.tempAdd && entry.tempAdd > 0)) {
+            hadAny = true;
+            entry.tempMult = 1;
+            entry.tempAdd = 0;
+          }
+        });
+        return hadAny;
+      }
+
+      /* ================= 4. URL 参数与 16:9 缩放 ================= */
+      const heroId = adventure?.hero || params.get('hero');
+      const activeHeroId = HEROES[heroId] ? heroId : 'archer';
+      let activeDummyId = encounter?.type === 'boss' || params.get('enemy') === 'boss' ? 'boss' : 'lancer';
+      const playerGold = adventure?.gold ?? (Number(params.get('gold')) || 120);
+
+      if (isCaptureMode) document.body.classList.add('capture-mode');
+
+      const stageEl = document.getElementById('gameStage');
+      function fitStage() {
+        const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stageEl.style.transform = `scale(${scale})`;
+      }
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      const btnViewScreen = document.getElementById('btnViewScreen');
+      const btnViewUikit = document.getElementById('btnViewUikit');
+      function setView(mode) {
+        const isUi = mode === 'uikit';
+        document.body.classList.toggle('uikit-mode', isUi);
+        btnViewScreen.classList.toggle('active', !isUi);
+        btnViewUikit.classList.toggle('active', isUi);
+        if (!isUi) fitStage();
+      }
+      btnViewScreen.addEventListener('click', () => setView('screen'));
+      btnViewUikit.addEventListener('click', () => setView('uikit'));
+      setView(initialView);
+
+      /* ================= 5. 统一行囊渲染（战斗态 & 上滑编辑态共用同一块行囊） ================= */
+      const playerGridCanvas = document.getElementById('playerGridCanvas');
+      const playerEmptyCells = document.getElementById('playerEmptyCells');
+      const playerItemsLayer = document.getElementById('playerItemsLayer');
+      const editDrawer = document.getElementById('editDrawer');
+      const timedItemsList = document.getElementById('timedItemsList');
+      const runeSlotsGrid = document.getElementById('runeSlotsGrid');
+      const detailPopover = document.getElementById('detailPopover');
+      const armedTargetBanner = document.getElementById('armedTargetBanner');
+      const armedBannerText = document.getElementById('armedBannerText');
+      const shelfViewport = document.getElementById('shelfViewport');
+      const shelfGridCanvas = document.getElementById('shelfGridCanvas');
+      const shelfEmptyCells = document.getElementById('shelfEmptyCells');
+      const shelfItemsLayer = document.getElementById('shelfItemsLayer');
+      const dragGhost = document.getElementById('dragGhost');
+      const cameraShakeLayer = document.getElementById('cameraShakeLayer');
+      const playerRig = document.getElementById('playerRig');
+      const enemyRig = document.getElementById('enemyRig');
+      const playerShadow = document.getElementById('playerShadow');
+      const enemyShadow = document.getElementById('enemyShadow');
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const fxLayer = document.getElementById('fxLayer');
+      const cinemaImpactFlash = document.getElementById('cinemaImpactFlash');
+      const cinemaComboHud = document.getElementById('cinemaComboHud');
+      const cinemaComboNum = document.getElementById('cinemaComboNum');
+      const cinemaBurstDmg = document.getElementById('cinemaBurstDmg');
+      const cinemaSalvoStrip = document.getElementById('cinemaSalvoStrip');
+      const btnAttack = document.getElementById('btnAttack');
+      const btnAttackLabel = document.getElementById('btnAttackLabel');
+
+      let isEditing = false;
+      let editSnapshotBeforeOpen = [];
+      let shelfSnapshotBeforeOpen = [];
+      let stockSnapshotBeforeOpen = null;
+      let globalBuffSnapshotBeforeOpen = false;
+      let runeSnapshotBeforeOpen = null;
+      let shelfBag = [];
+      let liveSlots = [];
+      let bagCellEls = [];
+      let shelfCellEls = [];
+      let hoveredRef = null; // { grid: 'bag' | 'shelf', idx: number }
+      let dragState = null;
+
+      function getGridMeta(gridKey) {
+        if (gridKey === 'shelf') {
+          return {
+            key: 'shelf',
+            list: shelfBag,
+            cols: SHELF_COLS,
+            rows: SHELF_ROWS,
+            cell: SHELF_CELL,
+            gap: SHELF_GAP,
+            step: SHELF_STEP,
+            canvasEl: shelfGridCanvas,
+            cellEls: shelfCellEls,
+            wPx: SHELF_COLS * SHELF_CELL + (SHELF_COLS - 1) * SHELF_GAP,
+            hPx: SHELF_ROWS * SHELF_CELL + (SHELF_ROWS - 1) * SHELF_GAP
+          };
+        }
+        return {
+          key: 'bag',
+          list: getCurrentBag(),
+          cols: GRID_COLS,
+          rows: GRID_ROWS,
+          cell: CELL_SIZE,
+          gap: CELL_GAP,
+          step: CELL_STEP,
+          canvasEl: playerGridCanvas,
+          cellEls: bagCellEls,
+          wPx: GRID_COLS * CELL_SIZE + (GRID_COLS - 1) * CELL_GAP,
+          hPx: GRID_ROWS * CELL_SIZE + (GRID_ROWS - 1) * CELL_GAP
+        };
+      }
+
+      function canPlaceInGrid(list, cols, rows, itemId, c, r, rot, ignoreIdx = -1) {
+        return WeaponCatalog.canPlace(list, cols, rows, itemId, c, r, rot, ignoreIdx);
+      }
+
+      function findFirstFreeSpotInGrid(list, cols, rows, itemId, colMajor = false) {
+        return WeaponCatalog.findFirstFreeSpot(list, cols, rows, itemId, colMajor);
+      }
+
+      function rollRandomShelf8(deterministic = false) {
+        shelfBag = [];
+        let picks;
+        if (deterministic) {
+          // 确定性截图展示：涵盖 T形、十字形、1×4、1×2、L形、P形、斜双格、大L形等全部实格形态
+          picks = ['weapon_1', 'weapon_2', 'weapon_4', 'weapon_5', 'weapon_6', 'weapon_7', 'weapon_8', 'weapon_10'];
+        } else {
+          const pool = [...ITEM_LIST];
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          picks = pool.slice(0, SHELF_MAX_COUNT).map(d => d.id);
+        }
+        // 按列优先自然排入 16×3 可滑动货架背包
+        picks.forEach(itemId => {
+          const spot = findFirstFreeSpotInGrid(shelfBag, SHELF_COLS, SHELF_ROWS, itemId, true);
+          if (spot) shelfBag.push({ itemId, c: spot.c, r: spot.r, rot: spot.rot });
+        });
+      }
+
+      let attackCount = 0;
+      let lastBurstDmg = 0;
+      let totalDummyDmg = 0;
+      let isFiringSalvo = false;
+      let salvoTimers = [];
+
+      function getCurrentBag() {
+        return savedHeroBags[activeHeroId];
+      }
+
+      function restoreAdventureLayout() {
+        let bag = cloneBag(adventure.layout?.bag || []);
+        shelfBag = cloneBag(adventure.layout?.shelf || []);
+        if (!adventure.layout) {
+          const starters = WeaponCatalog.HERO_STARTERS[activeHeroId] || [];
+          for (const st of starters) {
+            if (!ownedWeapons.has(st.id) || !ITEMS[st.id]) continue;
+            if (canPlaceInGrid(bag, GRID_COLS, GRID_ROWS, st.id, st.col, st.row, st.rot)) {
+              bag.push({ itemId: st.id, c: st.col, r: st.row, rot: st.rot });
+            }
+          }
+        }
+        const placed = new Set([...bag, ...shelfBag].map(entry => entry.itemId));
+        for (const itemId of ownedWeapons.keys()) {
+          if (placed.has(itemId) || !ITEMS[itemId]) continue;
+          const spot = findFirstFreeSpotInGrid(bag, GRID_COLS, GRID_ROWS, itemId);
+          if (spot) bag.push({ itemId, ...spot });
+          else putOnShelf({ itemId });
+        }
+        savedHeroBags[activeHeroId] = bag;
+      }
+
+      function putOnShelf(entry) {
+        const spot = findFirstFreeSpotInGrid(shelfBag, SHELF_COLS, SHELF_ROWS, entry.itemId, true);
+        if (!spot) return false;
+        shelfBag.push({ ...entry, ...spot });
+        return true;
+      }
+
+      function saveAdventureBattle() {
+        if (!adventure || isEditing || isFiringSalvo) return;
+        adventure.layout = { bag: cloneBag(getCurrentBag()), shelf: cloneBag(shelfBag) };
+        adventure.runes = placedRuneSlots;
+        adventure.stock = consumableStock;
+        encounter.globalBuff = roundGlobalBuff;
+        Adventure.save(adventure);
+      }
+
+      function advanceAdventureRound(damage) {
+        encounter.hp = Math.max(0, encounter.hp - damage);
+        roundDamage = 0;
+        if (encounter.hp === 0) {
+          adventure.gold += encounter.reward;
+          if (encounter.type === 'boss') adventure.status = 'victory';
+          adventure.encounter = null;
+        } else {
+          adventure.hp = Math.max(0, adventure.hp - encounter.attack);
+          spawnFloatNum(`反击 -${encounter.attack}`, 'dmg', { x: 345, y: 158 });
+          if (adventure.hp === 0) {
+            adventure.status = 'defeat';
+            adventure.encounter = null;
+          }
+        }
+        battleFinished = !adventure.encounter;
+      }
+
+      function clearPendingSalvo() {
+        salvoTimers.forEach(id => clearTimeout(id));
+        salvoTimers = [];
+        isFiringSalvo = false;
+        if (typeof stopCombatCinemaFx === 'function') stopCombatCinemaFx();
+        stageEl.classList.remove('is-attacking', 'is-finisher-punch');
+        cinemaComboHud.classList.remove('has-hits', 'is-pop');
+        cinemaImpactFlash.classList.remove('is-heavy', 'is-finisher');
+        cinemaSalvoStrip.innerHTML = '';
+        btnAttack.disabled = false;
+        btnAttackLabel.textContent = '攻击';
+        liveSlots.forEach(s => s.domEl && s.domEl.classList.remove('is-triggering'));
+      }
+
+      function clearAllCellHighlights() {
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            bagCellEls[r]?.[c]?.classList.remove('is-drop-valid', 'is-drop-invalid');
+          }
+        }
+        for (let r = 0; r < SHELF_ROWS; r++) {
+          for (let c = 0; c < SHELF_COLS; c++) {
+            shelfCellEls[r]?.[c]?.classList.remove('is-drop-valid', 'is-drop-invalid');
+          }
+        }
+      }
+
+      function renderGridCommon(gridKey, emptyRoot, itemsRoot) {
+        const meta = getGridMeta(gridKey);
+        const isBag = gridKey === 'bag';
+        const showTargeting = isBag && (armedConsumableId !== null || (dragState && dragState.kind === 'consumable'));
+        emptyRoot.innerHTML = '';
+        const matrix = [];
+        for (let r = 0; r < meta.rows; r++) {
+          matrix[r] = [];
+          for (let c = 0; c < meta.cols; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'bp-cell';
+            cell.innerHTML = `<img class="cell-bg" src="assets/extracted/slot_empty.png" alt="" />`;
+            emptyRoot.appendChild(cell);
+            matrix[r][c] = cell;
+          }
+        }
+        if (isBag) bagCellEls = matrix;
+        else shelfCellEls = matrix;
+
+        itemsRoot.innerHTML = '';
+        const firstBagEntry = isBag ? getFirstFiringEntry(meta.list) : null;
+        return meta.list.map((entry, idx) => {
+          const def = ITEMS[entry.itemId];
+          const rot = WeaponCatalog.normalizeRot(entry.rot);
+          const { w, h } = getDims(def, rot);
+          const occCells = WeaponCatalog.getRotatedCells(def, rot);
+          const anchors = WeaponCatalog.getBadgeAnchors(def, rot);
+          const stats = computeWeaponStats(entry, isBag, isBag && entry === firstBagEntry);
+          const el = document.createElement('div');
+          el.className = `bp-item rarity-${def.rarity}` + (showTargeting ? ' is-item-targetable' : '');
+          el.style.left = (entry.c * meta.step) + 'px';
+          el.style.top = (entry.r * meta.step) + 'px';
+          el.style.width = (w * meta.cell + (w - 1) * meta.gap) + 'px';
+          el.style.height = (h * meta.cell + (h - 1) * meta.gap) + 'px';
+
+          const occCellsHtml = occCells.map(([dc, dr]) =>
+            `<div class="bp-occ-cell rarity-${def.rarity}" style="left:${dc * meta.step}px;top:${dr * meta.step}px;width:${meta.cell}px;height:${meta.cell}px;"></div>`
+          ).join('');
+
+          const dmgLeft = anchors.dmgCell[0] * meta.step + meta.cell - 5;
+          const dmgTop  = anchors.dmgCell[1] * meta.step + meta.cell - 5;
+          const remLeft = anchors.removeCell[0] * meta.step + meta.cell - 4;
+          const remTop  = anchors.removeCell[1] * meta.step + 4;
+          const tmpLeft = anchors.tempCell[0] * meta.step + 5;
+          const tmpTop  = anchors.tempCell[1] * meta.step + 5;
+
+          const tempTagHtml = stats.tempTags.length > 0
+            ? `<span class="bp-temp-badge kind-${stats.tempTags[0].kind}" style="left:${tmpLeft}px;top:${tmpTop}px;">${stats.tempTags.map(t => t.label).join(' ')}</span>`
+            : '';
+
+          el.innerHTML = `
+            <div class="bp-occ-cells">${occCellsHtml}</div>
+            <img class="bp-item-sprite" src="${def.icon}" alt="${def.name}"
+                 style="width:${def.w * meta.step}px;height:${def.h * meta.step}px;--weapon-rot:${rot * 90}deg;" />
+            ${tempTagHtml}
+            <span class="bp-dmg-badge ${stats.isBoosted ? 'is-boosted' : ''}" style="left:${dmgLeft}px;top:${dmgTop}px;"><img src="assets/extracted/icon_atk.png" alt="" />${stats.effDmg}</span>
+            <button class="ed-item-remove" type="button" title="移除此武器" style="left:${remLeft}px;top:${remTop}px;">×</button>
+          `;
+
+          const removeBtn = el.querySelector('.ed-item-remove');
+          if (adventure) {
+            removeBtn.hidden = !isBag;
+            removeBtn.title = '移至备用武器栏';
+          }
+          removeBtn.addEventListener('pointerdown', e => e.stopPropagation());
+          removeBtn.addEventListener('click', e => {
+            if (!isEditing) return;
+            e.stopPropagation();
+            hideItemTooltip();
+            if (!adventure || putOnShelf(meta.list[idx])) meta.list.splice(idx, 1);
+            renderAllEditViews();
+          });
+
+          el.addEventListener('mouseenter', () => {
+            if (dragState) return;
+            hoveredRef = { grid: gridKey, idx };
+            showItemTooltip(def, rot, w, h, el, stats);
+          });
+          el.addEventListener('mouseleave', () => {
+            if (hoveredRef && hoveredRef.grid === gridKey && hoveredRef.idx === idx) hoveredRef = null;
+            if (!dragState) hideItemTooltip();
+          });
+
+          el.addEventListener('contextmenu', e => {
+            if (!isEditing) return;
+            e.preventDefault();
+            tryRotateGridItem(gridKey, idx);
+          });
+
+          el.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            // 战斗态和编辑态都支持：选中限时道具后直接点击行囊内的武器施加强化！
+            if (isBag && armedConsumableId) {
+              e.preventDefault();
+              e.stopPropagation();
+              hideItemTooltip();
+              applyTimedItemToWeapon(armedConsumableId, idx);
+              return;
+            }
+            if (!isEditing) return;
+            e.preventDefault();
+            e.stopPropagation();
+            hideItemTooltip();
+            closeDetailPopover();
+            startDrag({
+              kind: 'weapon',
+              sourceGrid: gridKey,
+              sourceIdx: idx,
+              itemId: entry.itemId,
+              rot,
+              tempMult: entry.tempMult || 1,
+              tempAdd: entry.tempAdd || 0,
+              originEl: el,
+              clientX: e.clientX,
+              clientY: e.clientY
+            });
+          });
+
+          itemsRoot.appendChild(el);
+          return { idx, def, entry, effDmg: stats.effDmg, c: entry.c, r: entry.r, w, h, rot, domEl: el };
+        });
+      }
+
+      /* ================= 5B. 点击弹出小飘窗（道具详情 / 符文详情 / 空槽镶嵌符文） ================= */
+      function closeDetailPopover() {
+        activePopover = null;
+        detailPopover.className = 'detail-popover';
+        detailPopover.setAttribute('aria-hidden', 'true');
+        detailPopover.innerHTML = '';
+        document.querySelectorAll('.timed-art-tile.is-selected, .rune-slot-btn.is-selected')
+          .forEach(el => el.classList.remove('is-selected'));
+      }
+
+      function positionPopoverNear(anchorEl, preferDir, extraCls = '') {
+        const stageRect = stageEl.getBoundingClientRect();
+        const rect = anchorEl.getBoundingClientRect();
+        const scale = stageRect.width / 1920;
+        const left = (rect.left - stageRect.left) / scale;
+        const right = (rect.right - stageRect.left) / scale;
+        const cy = (rect.top + rect.height / 2 - stageRect.top) / scale;
+        const isTall = extraCls.includes('is-rune-picker');
+        const clampedY = Math.max(isTall ? 260 : 150, Math.min(isTall ? 790 : 910, cy));
+        const suffix = extraCls ? ' ' + extraCls : '';
+
+        if (preferDir === 'right') {
+          detailPopover.style.left = Math.min(1600, right + 14) + 'px';
+          detailPopover.style.top = clampedY + 'px';
+          detailPopover.className = `detail-popover dir-right visible${suffix}`;
+        } else {
+          detailPopover.style.left = Math.max(410, left - 14) + 'px';
+          detailPopover.style.top = clampedY + 'px';
+          detailPopover.className = `detail-popover dir-left visible${suffix}`;
+        }
+        detailPopover.setAttribute('aria-hidden', 'false');
+      }
+
+      function openItemPopover(item, anchorEl) {
+        if (activePopover && activePopover.kind === 'item' && activePopover.id === item.id) {
+          closeDetailPopover();
+          return;
+        }
+        closeDetailPopover();
+        hideItemTooltip();
+        activePopover = { kind: 'item', id: item.id, anchorEl };
+        anchorEl.classList.add('is-selected');
+
+        const stock = consumableStock[item.id] || 0;
+        const isGlobalOn = item.targetMode === 'global' && roundGlobalBuff;
+        const disabled = stock <= 0 || isGlobalOn;
+        const ctaLabel = isGlobalOn
+          ? '本轮已生效'
+          : (stock <= 0 ? '库存已空' : (item.targetMode === 'global' ? '立即使用（本轮生效）' : '选择行囊武器施加'));
+
+        detailPopover.innerHTML = `
+          <div class="pop-head">
+            <div class="pop-thumb"><img src="${item.icon}" alt="${item.name}" /></div>
+            <div class="pop-title-col">
+              <div class="pop-title">${item.name}</div>
+              <div class="pop-kind-row">
+                <span class="pop-badge is-temp">单轮限时</span>
+                <span class="pop-badge is-qty">×${stock}</span>
+              </div>
+            </div>
+            <button class="pop-close-btn" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="pop-effect-box">${item.effectHtml}</div>
+          <div class="pop-actions">
+            <button class="pop-cta-btn" id="popItemUseBtn" type="button" ${disabled ? 'disabled' : ''}>${ctaLabel}</button>
+          </div>
+        `;
+
+        detailPopover.querySelector('.pop-close-btn').addEventListener('click', closeDetailPopover);
+        detailPopover.querySelector('#popItemUseBtn').addEventListener('click', () => {
+          if (item.targetMode === 'global') {
+            if (roundGlobalBuff || (consumableStock[item.id] || 0) <= 0) return;
+            consumableStock[item.id] -= 1;
+            roundGlobalBuff = true;
+            closeDetailPopover();
+            renderAllEditViews();
+          } else {
+            if ((consumableStock[item.id] || 0) <= 0) return;
+            armedConsumableId = item.id;
+            closeDetailPopover();
+            renderAllEditViews();
+          }
+        });
+
+        positionPopoverNear(anchorEl, 'right');
+      }
+
+      function openRunePopover(slotIdx, anchorEl) {
+        const runeId = placedRuneSlots[slotIdx];
+        if (!runeId || !RUNE_BY_ID[runeId]) {
+          openRunePickerPopover(slotIdx, anchorEl);
+          return;
+        }
+        if (activePopover && activePopover.kind === 'rune' && activePopover.slotIdx === slotIdx) {
+          closeDetailPopover();
+          return;
+        }
+        closeDetailPopover();
+        hideItemTooltip();
+        activePopover = { kind: 'rune', slotIdx, id: runeId, anchorEl };
+        anchorEl.classList.add('is-selected');
+
+        const rune = RUNE_BY_ID[runeId];
+        detailPopover.innerHTML = `
+          <div class="pop-head">
+            <div class="pop-thumb"><img src="${rune.icon}" alt="${rune.name}" /></div>
+            <div class="pop-title-col">
+              <div class="pop-title">${rune.name}</div>
+              <div class="pop-kind-row">
+                <span class="pop-badge is-qty">#${rune.numId}</span>
+                <span class="pop-badge is-perm">${rune.paletteLabel}</span>
+                <span class="pop-badge is-wip">效果待实装</span>
+              </div>
+            </div>
+            <button class="pop-close-btn" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="pop-effect-box">已实装全套 84 枚符文外观，战斗效果暂未开放；可随时更换或在大地图宝箱节点随机获取。</div>
+          <div class="pop-actions">
+            <button class="pop-cta-btn" id="popRuneSwapBtn" type="button">更换符文</button>
+            <button class="pop-cta-btn is-danger" id="popRuneRemoveBtn" type="button">卸下</button>
+          </div>
+        `;
+
+        detailPopover.querySelector('.pop-close-btn').addEventListener('click', closeDetailPopover);
+        detailPopover.querySelector('#popRuneSwapBtn').addEventListener('click', () => {
+          openRunePickerPopover(slotIdx, anchorEl, 'all', true);
+        });
+        detailPopover.querySelector('#popRuneRemoveBtn').addEventListener('click', () => {
+          placedRuneSlots[slotIdx] = null;
+          saveSharedRunes(placedRuneSlots);
+          closeDetailPopover();
+          renderAllEditViews();
+        });
+
+        positionPopoverNear(anchorEl, 'left');
+      }
+
+      function openRunePickerPopover(slotIdx, anchorEl, filterPal = 'all', forceOpen = false) {
+        if (!forceOpen && activePopover && activePopover.kind === 'rune-pick' && activePopover.slotIdx === slotIdx) {
+          closeDetailPopover();
+          return;
+        }
+        closeDetailPopover();
+        hideItemTooltip();
+        activePopover = { kind: 'rune-pick', slotIdx, anchorEl };
+        anchorEl.classList.add('is-selected');
+
+        const PAL_TABS = [
+          ['all', '全部'],
+          ['crimson', '烈焰'],
+          ['amber', '圣光'],
+          ['violet', '虚空'],
+          ['emerald', '自然'],
+          ['teal', '深海'],
+          ['azure', '奥术']
+        ];
+
+        const curInOtherSlots = new Set(placedRuneSlots.filter((id, idx) => id && idx !== slotIdx));
+        const available = RUNE_DEFS.filter(r => (!adventure || adventure.ownedRunes?.includes(r.id)) &&
+          !curInOtherSlots.has(r.id) && (filterPal === 'all' || r.aura === filterPal));
+        // 新开宝箱掉落的符文优先排在最前方便点选
+        available.sort((a, b) => (recentDroppedRuneIds.has(b.id) ? 1 : 0) - (recentDroppedRuneIds.has(a.id) ? 1 : 0));
+
+        const filterHtml = `<div class="pop-filter-bar">${PAL_TABS.map(([k, lbl]) =>
+          `<button class="pop-filter-btn ${filterPal === k ? 'active' : ''}" type="button" data-pal="${k}">${lbl}</button>`
+        ).join('')}</div>`;
+
+        const bodyHtml = available.length > 0
+          ? `<div class="pop-picker-grid">
+               ${available.map(r => `
+                 <button class="pop-pick-card ${recentDroppedRuneIds.has(r.id) ? 'is-new-drop' : ''}" type="button" data-rune-id="${r.id}" title="${r.name} (#${r.numId})">
+                   <img src="${r.icon}" alt="${r.name}" />
+                   <span>${r.name}</span>
+                 </button>
+               `).join('')}
+             </div>`
+          : `<div class="pop-effect-box">当前分类暂无可镶嵌符文。</div>`;
+
+        detailPopover.innerHTML = `
+          <div class="pop-head">
+            <div class="pop-title-col">
+              <div class="pop-title">选择符文（84 枚图鉴）</div>
+              <div class="pop-kind-row">
+                <span class="pop-badge is-perm">上限 5 槽</span>
+                <span class="pop-badge is-wip">效果待实装</span>
+              </div>
+            </div>
+            <button class="pop-close-btn" type="button" aria-label="关闭">×</button>
+          </div>
+          ${filterHtml}
+          ${bodyHtml}
+        `;
+
+        detailPopover.querySelector('.pop-close-btn').addEventListener('click', closeDetailPopover);
+        detailPopover.querySelectorAll('.pop-filter-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            openRunePickerPopover(slotIdx, anchorEl, btn.dataset.pal, true);
+          });
+        });
+        detailPopover.querySelectorAll('.pop-pick-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pickId = btn.dataset.runeId;
+            placedRuneSlots[slotIdx] = pickId;
+            saveSharedRunes(placedRuneSlots);
+            closeDetailPopover();
+            renderAllEditViews();
+          });
+        });
+
+        positionPopoverNear(anchorEl, 'left', 'is-rune-picker');
+      }
+
+      function applyTimedItemToWeapon(timedId, bagIdx) {
+        const item = TIMED_ITEMS.find(t => t.id === timedId);
+        const bag = getCurrentBag();
+        const entry = bag[bagIdx];
+        if (!item || !entry || (consumableStock[timedId] || 0) <= 0) return false;
+
+        consumableStock[timedId] -= 1;
+        if (item.tempMult > 1) entry.tempMult = (entry.tempMult || 1) * item.tempMult;
+        if (item.tempAdd > 0)  entry.tempAdd  = (entry.tempAdd || 0) + item.tempAdd;
+        armedConsumableId = null;
+        closeDetailPopover();
+        renderAllEditViews();
+        return true;
+      }
+
+      function renderTimedItemsPanel() {
+        timedItemsList.innerHTML = '';
+        TIMED_ITEMS.forEach(item => {
+          const stock = consumableStock[item.id] || 0;
+          const isArmed = armedConsumableId === item.id;
+          const isRoundOn = item.targetMode === 'global' && roundGlobalBuff;
+          const isDepleted = stock <= 0 && !isRoundOn;
+
+          const tile = document.createElement('div');
+          tile.className = `timed-art-tile accent-${item.accent}`
+            + (isArmed ? ' is-armed' : '')
+            + (isRoundOn ? ' is-active-round' : '')
+            + (isDepleted ? ' is-depleted' : '');
+          tile.dataset.itemId = item.id;
+
+          tile.innerHTML = `
+            ${isRoundOn ? '<span class="ti-active-dot">生效中</span>' : ''}
+            <img src="${item.icon}" alt="${item.name}" />
+            <span class="ti-corner-qty">×${stock}</span>
+          `;
+
+          tile.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || isFiringSalvo) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            // 单武器道具支持直接拖拽至我方行囊武器，单击则弹小飘窗！
+            if (item.targetMode === 'weapon' && stock > 0) {
+              startConsumableDrag(item, tile, e.clientX, e.clientY);
+              return;
+            }
+            openItemPopover(item, tile);
+          });
+
+          timedItemsList.appendChild(tile);
+        });
+
+        // 选中目标道具时的轻量引导横条
+        if (armedConsumableId) {
+          const armed = TIMED_ITEMS.find(t => t.id === armedConsumableId);
+          armedBannerText.textContent = `请点击行囊内武器施加【${armed.name}】`;
+          armedTargetBanner.classList.add('visible');
+        } else {
+          armedTargetBanner.classList.remove('visible');
+        }
+      }
+
+      function renderRunePanel() {
+        runeSlotsGrid.innerHTML = '';
+        const placedCount = placedRuneSlots.filter(Boolean).length;
+        document.getElementById('runeActiveCount').textContent = `${placedCount} / ${RUNE_MAX_SLOTS}`;
+
+        // 3 + 2 居中符文祭坛排布：纯美术展示最多 5 枚刻纹发光符文石，点击才弹小飘窗！
+        const rows = [[0, 1, 2], [3, 4]];
+        rows.forEach(indices => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'rune-row';
+          indices.forEach(slotIdx => {
+            const runeId = placedRuneSlots[slotIdx];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.slotIdx = String(slotIdx);
+
+            if (runeId && RUNE_BY_ID[runeId]) {
+              const rune = RUNE_BY_ID[runeId];
+              btn.className = `rune-slot-btn is-filled aura-${rune.aura}`;
+              btn.innerHTML = `<img src="${rune.icon}" alt="${rune.name}" />`;
+            } else {
+              btn.className = 'rune-slot-btn is-empty';
+              btn.title = '点击镶嵌符文';
+              btn.innerHTML = `<span class="rune-empty-plus">+</span>`;
+            }
+
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              if (isFiringSalvo) return;
+              openRunePopover(slotIdx, btn);
+            });
+
+            rowEl.appendChild(btn);
+          });
+          runeSlotsGrid.appendChild(rowEl);
+        });
+      }
+
+      function renderBackpack() {
+        const bag = getCurrentBag();
+        const summary = summarizeBag(bag);
+        liveSlots = renderGridCommon('bag', playerEmptyCells, playerItemsLayer);
+        document.getElementById('liveBagEmptyHint').style.display = bag.length === 0 ? 'flex' : 'none';
+        document.getElementById('playerBagTitle').textContent = `我方行囊 · ${summary.cells}/${GRID_COLS * GRID_ROWS}`;
+        document.getElementById('bagTotalDmgPill').textContent = summary.dmg;
+        syncHud();
+      }
+
+      function renderShelf() {
+        renderGridCommon('shelf', shelfEmptyCells, shelfItemsLayer);
+        document.getElementById('shelfRemainCount').textContent = shelfBag.length;
+        document.getElementById('shelfEmptyHint').style.display = shelfBag.length === 0 ? 'flex' : 'none';
+      }
+
+      function renderAllEditViews() {
+        renderBackpack();
+        renderShelf();
+        renderTimedItemsPanel();
+        renderRunePanel();
+        saveAdventureBattle();
+      }
+
+      function renderBothGrids() {
+        renderAllEditViews();
+      }
+
+      function tryRotateGridItem(gridKey, idx) {
+        const meta = getGridMeta(gridKey);
+        const entry = meta.list[idx];
+        if (!entry) return;
+        const def = ITEMS[entry.itemId];
+        if (WeaponCatalog.getUniqueRotations(def).length <= 1) return;
+        const nextRot = WeaponCatalog.nextRot(def, entry.rot);
+        const offsets = [
+          [0, 0], [-1, 0], [0, -1], [1, 0], [0, 1],
+          [-1, -1], [1, -1], [-1, 1], [1, 1],
+          [-2, 0], [0, -2], [2, 0], [0, 2], [-3, 0], [0, -3]
+        ];
+        for (const [dc, dr] of offsets) {
+          const nc = entry.c + dc, nr = entry.r + dr;
+          if (canPlaceInGrid(meta.list, meta.cols, meta.rows, entry.itemId, nc, nr, nextRot, idx)) {
+            entry.c = nc;
+            entry.r = nr;
+            entry.rot = nextRot;
+            renderAllEditViews();
+            return;
+          }
+        }
+      }
+
+      function syncHud() {
+        const heroCfg = HEROES[activeHeroId];
+        const dummyCfg = DUMMIES[activeDummyId];
+
+        document.getElementById('hudGoldVal').textContent = playerGold;
+        document.getElementById('stageRibbonTitle').textContent = isEditing ? '背包编辑' : '熔岩裂谷';
+
+        const dummyPill = document.getElementById('dummyDmgPill');
+        document.getElementById('dummyTotalDmg').textContent = totalDummyDmg;
+        dummyPill.classList.toggle('is-zero', totalDummyDmg <= 0);
+
+        const pSprite = document.getElementById('playerSprite');
+        pSprite.src = heroCfg.sprite;
+        pSprite.alt = heroCfg.name;
+
+        const eSprite = document.getElementById('enemySprite');
+        eSprite.src = dummyCfg.sprite;
+        eSprite.alt = dummyCfg.name;
+        eSprite.classList.toggle('is-boss', !!dummyCfg.isBoss);
+        if (adventure) {
+          const hp = Math.max(0, encounter.hp - roundDamage);
+          document.getElementById('stageRibbonTitle').textContent = isEditing ? '背包编辑' : dummyCfg.name;
+          document.getElementById('hudGoldVal').textContent = adventure.gold;
+          document.getElementById('battleHeroHealthText').textContent = `${Adventure.names[activeHeroId]} ♥ ${adventure.hp} / ${Adventure.maxHp[activeHeroId]}`;
+          dummyPill.querySelector('span').textContent = '生命';
+          document.getElementById('dummyTotalDmg').textContent = `${hp} / ${encounter.maxHp}`;
+          dummyPill.classList.remove('is-zero');
+        }
+      }
+
+      /* ================= 6. 货架横向拖动空白格平移 + 滚轮横向滚动 ================= */
+      let isPanningShelf = false;
+      let panStartX = 0;
+      let panStartScroll = 0;
+
+      shelfViewport.addEventListener('wheel', e => {
+        if (!isEditing) return;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          shelfViewport.scrollLeft += e.deltaY * 1.1;
+        }
+      }, { passive: false });
+
+      shelfViewport.addEventListener('pointerdown', e => {
+        if (!isEditing || e.button !== 0) return;
+        if (e.target.closest('.bp-item')) return;
+        isPanningShelf = true;
+        panStartX = e.clientX;
+        panStartScroll = shelfViewport.scrollLeft;
+        shelfViewport.style.scrollBehavior = 'auto';
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!isPanningShelf) return;
+        const scale = stageEl.getBoundingClientRect().width / 1920;
+        shelfViewport.scrollLeft = panStartScroll - (e.clientX - panStartX) / scale;
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (isPanningShelf) {
+          isPanningShelf = false;
+          shelfViewport.style.scrollBehavior = 'smooth';
+        }
+      });
+
+      /* ================= 7. 上滑进入 / 下滑退出编辑态 ================= */
+      function openSlideUpEditor() {
+        if (adventure && (isFiringSalvo || battleFinished)) return;
+        clearPendingSalvo();
+        hideItemTooltip();
+        closeDetailPopover();
+        editSnapshotBeforeOpen = cloneBag(getCurrentBag());
+        shelfSnapshotBeforeOpen = cloneBag(shelfBag);
+        stockSnapshotBeforeOpen = { ...consumableStock };
+        globalBuffSnapshotBeforeOpen = roundGlobalBuff;
+        runeSnapshotBeforeOpen = [...placedRuneSlots];
+        armedConsumableId = null;
+        isEditing = true;
+        stageEl.classList.add('is-editing');
+        editDrawer.setAttribute('aria-hidden', 'false');
+        shelfViewport.scrollLeft = 0;
+        renderAllEditViews();
+      }
+
+      function closeSlideUpEditor(applyChanges) {
+        if (adventure && applyChanges && getCurrentBag().length === 0) {
+          const hint = document.getElementById('liveBagEmptyHint');
+          hint.textContent = '请放入至少一件武器，再完成编辑';
+          return;
+        }
+        if (!applyChanges) {
+          savedHeroBags[activeHeroId] = cloneBag(editSnapshotBeforeOpen);
+          shelfBag = cloneBag(shelfSnapshotBeforeOpen);
+          if (stockSnapshotBeforeOpen) consumableStock = { ...stockSnapshotBeforeOpen };
+          roundGlobalBuff = globalBuffSnapshotBeforeOpen;
+          if (runeSnapshotBeforeOpen) placedRuneSlots = [...runeSnapshotBeforeOpen];
+        }
+        armedConsumableId = null;
+        hideItemTooltip();
+        closeDetailPopover();
+        clearAllCellHighlights();
+        isEditing = false;
+        stageEl.classList.remove('is-editing');
+        editDrawer.setAttribute('aria-hidden', 'true');
+        renderAllEditViews();
+      }
+
+      /* ================= 8. 双背包 + 限时道具统一拖拽引擎 ================= */
+      function clearWeaponTargetHighlights() {
+        liveSlots.forEach(s => s.domEl && s.domEl.classList.remove('is-item-targetable', 'is-item-target-hover'));
+      }
+
+      function findHoveredBagSlotIndex(clientX, clientY) {
+        for (let i = 0; i < liveSlots.length; i++) {
+          const cells = liveSlots[i].domEl.querySelectorAll('.bp-occ-cell');
+          for (const cell of cells) {
+            const rect = cell.getBoundingClientRect();
+            if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
+              return i;
+            }
+          }
+        }
+        return -1;
+      }
+
+      function startConsumableDrag(item, anchorEl, clientX, clientY) {
+        dragState = {
+          kind: 'consumable',
+          timedItem: item,
+          anchorEl,
+          startX: clientX,
+          startY: clientY,
+          curX: clientX,
+          curY: clientY,
+          moved: false,
+          hoverBagIdx: -1
+        };
+      }
+
+      function updateConsumableDragPosition(clientX, clientY) {
+        if (!dragState || dragState.kind !== 'consumable') return;
+        if (!dragState.moved) return;
+        if (!dragGhost.classList.contains('is-consumable-ghost')) {
+          closeDetailPopover();
+          liveSlots.forEach(s => s.domEl && s.domEl.classList.add('is-item-targetable'));
+          dragGhost.className = 'drag-ghost active is-consumable-ghost';
+          dragGhost.style.width = '86px';
+          dragGhost.style.height = '86px';
+          dragGhost.innerHTML = `<img src="${dragState.timedItem.icon}" alt="${dragState.timedItem.name}" />`;
+        }
+        const stageRect = stageEl.getBoundingClientRect();
+        const scale = stageRect.width / 1920;
+        const sx = (clientX - stageRect.left) / scale;
+        const sy = (clientY - stageRect.top) / scale;
+        dragGhost.style.left = (sx - 43) + 'px';
+        dragGhost.style.top = (sy - 43) + 'px';
+
+        const hitIdx = findHoveredBagSlotIndex(clientX, clientY);
+        dragState.hoverBagIdx = hitIdx;
+        liveSlots.forEach((s, idx) => {
+          if (!s.domEl) return;
+          s.domEl.classList.add('is-item-targetable');
+          s.domEl.classList.toggle('is-item-target-hover', idx === hitIdx);
+        });
+      }
+
+      function updateGhostVisual(targetGridKey) {
+        if (!dragState || dragState.kind !== 'weapon') return;
+        const meta = getGridMeta(targetGridKey || dragState.sourceGrid);
+        const def = ITEMS[dragState.itemId];
+        const rot = WeaponCatalog.normalizeRot(dragState.rot);
+        const { w, h } = getDims(def, rot);
+        const occCells = WeaponCatalog.getRotatedCells(def, rot);
+        const anchors = WeaponCatalog.getBadgeAnchors(def, rot);
+        const fakeEntry = { itemId: dragState.itemId, tempMult: dragState.tempMult || 1, tempAdd: dragState.tempAdd || 0 };
+        const stats = computeWeaponStats(fakeEntry, (targetGridKey || dragState.sourceGrid) === 'bag');
+        const occCellsHtml = occCells.map(([dc, dr]) =>
+          `<div class="bp-occ-cell rarity-${def.rarity}" style="left:${dc * meta.step}px;top:${dr * meta.step}px;width:${meta.cell}px;height:${meta.cell}px;"></div>`
+        ).join('');
+        const dmgLeft = anchors.dmgCell[0] * meta.step + meta.cell - 5;
+        const dmgTop  = anchors.dmgCell[1] * meta.step + meta.cell - 5;
+        dragGhost.className = `drag-ghost active bp-item rarity-${def.rarity}`;
+        dragGhost.style.width = (w * meta.cell + (w - 1) * meta.gap) + 'px';
+        dragGhost.style.height = (h * meta.cell + (h - 1) * meta.gap) + 'px';
+        dragGhost.innerHTML = `
+          <div class="bp-occ-cells">${occCellsHtml}</div>
+          <img class="bp-item-sprite" src="${def.icon}" alt="${def.name}"
+               style="width:${def.w * meta.step}px;height:${def.h * meta.step}px;--weapon-rot:${rot * 90}deg;" />
+          <span class="bp-dmg-badge ${stats.isBoosted ? 'is-boosted' : ''}" style="left:${dmgLeft}px;top:${dmgTop}px;"><img src="assets/extracted/icon_atk.png" alt="" />${stats.effDmg}</span>
+        `;
+      }
+
+      function detectDropTarget(clientX, clientY, scale) {
+        const def = ITEMS[dragState.itemId];
+        const { w, h } = getDims(def, dragState.rot);
+
+        // 1. 检测上方我方 6×4 行囊
+        const bagMeta = getGridMeta('bag');
+        const bagRect = bagMeta.canvasEl.getBoundingClientRect();
+        const bx = (clientX - bagRect.left) / scale;
+        const by = (clientY - bagRect.top) / scale;
+        if (bx >= -32 && by >= -32 && bx <= bagMeta.wPx + 32 && by <= bagMeta.hPx + 32) {
+          const pxW = w * bagMeta.cell + (w - 1) * bagMeta.gap;
+          const pxH = h * bagMeta.cell + (h - 1) * bagMeta.gap;
+          const c = Math.round((bx - pxW / 2) / bagMeta.step);
+          const r = Math.round((by - pxH / 2) / bagMeta.step);
+          const ignoreIdx = dragState.sourceGrid === 'bag' ? dragState.sourceIdx : -1;
+          const valid = canPlaceInGrid(bagMeta.list, bagMeta.cols, bagMeta.rows, dragState.itemId, c, r, dragState.rot, ignoreIdx);
+          return { grid: 'bag', meta: bagMeta, c, r, valid };
+        }
+
+        // 2. 检测下方 16×3 货架背包（先判定在可视视口内）
+        const vpRect = shelfViewport.getBoundingClientRect();
+        if (clientX >= vpRect.left - 24 && clientX <= vpRect.right + 24 &&
+            clientY >= vpRect.top - 24  && clientY <= vpRect.bottom + 24) {
+          const shelfMeta = getGridMeta('shelf');
+          const sRect = shelfMeta.canvasEl.getBoundingClientRect();
+          const sx = (clientX - sRect.left) / scale;
+          const sy = (clientY - sRect.top) / scale;
+          const pxW = w * shelfMeta.cell + (w - 1) * shelfMeta.gap;
+          const pxH = h * shelfMeta.cell + (h - 1) * shelfMeta.gap;
+          const c = Math.round((sx - pxW / 2) / shelfMeta.step);
+          const r = Math.round((sy - pxH / 2) / shelfMeta.step);
+          const ignoreIdx = dragState.sourceGrid === 'shelf' ? dragState.sourceIdx : -1;
+          const valid = canPlaceInGrid(shelfMeta.list, shelfMeta.cols, shelfMeta.rows, dragState.itemId, c, r, dragState.rot, ignoreIdx);
+          return { grid: 'shelf', meta: shelfMeta, c, r, valid };
+        }
+
+        return null;
+      }
+
+      function updateDragPosition(clientX, clientY) {
+        if (!dragState) return;
+        if (dragState.kind === 'consumable') {
+          updateConsumableDragPosition(clientX, clientY);
+          return;
+        }
+        const stageRect = stageEl.getBoundingClientRect();
+        const scale = stageRect.width / 1920;
+        const sx = (clientX - stageRect.left) / scale;
+        const sy = (clientY - stageRect.top) / scale;
+
+        clearAllCellHighlights();
+        const target = detectDropTarget(clientX, clientY, scale);
+        dragState.target = target;
+
+        const ghostGrid = target ? target.grid : dragState.sourceGrid;
+        if (dragState.lastGhostGrid !== ghostGrid) {
+          dragState.lastGhostGrid = ghostGrid;
+          updateGhostVisual(ghostGrid);
+        }
+
+        const meta = getGridMeta(ghostGrid);
+        const def = ITEMS[dragState.itemId];
+        const { w, h } = getDims(def, dragState.rot);
+        const pxW = w * meta.cell + (w - 1) * meta.gap;
+        const pxH = h * meta.cell + (h - 1) * meta.gap;
+        dragGhost.style.left = (sx - pxW / 2) + 'px';
+        dragGhost.style.top = (sy - pxH / 2) + 'px';
+
+        if (!target) return;
+        const occCells = WeaponCatalog.getRotatedCells(def, dragState.rot);
+        for (const [dx, dy] of occCells) {
+          const tr = target.r + dy, tc = target.c + dx;
+          if (tr >= 0 && tr < target.meta.rows && tc >= 0 && tc < target.meta.cols) {
+            target.meta.cellEls[tr][tc].classList.add(target.valid ? 'is-drop-valid' : 'is-drop-invalid');
+          }
+        }
+      }
+
+      function startDrag(info) {
+        dragState = {
+          kind: 'weapon',
+          ...info,
+          startX: info.clientX,
+          startY: info.clientY,
+          curX: info.clientX,
+          curY: info.clientY,
+          moved: false,
+          lastGhostGrid: info.sourceGrid,
+          target: null
+        };
+        if (dragState.originEl) dragState.originEl.classList.add('is-dragging-origin');
+        updateGhostVisual(info.sourceGrid);
+        updateDragPosition(info.clientX, info.clientY);
+      }
+
+      window.addEventListener('pointermove', e => {
+        if (!dragState) return;
+        dragState.curX = e.clientX;
+        dragState.curY = e.clientY;
+        if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 6) dragState.moved = true;
+        updateDragPosition(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!dragState) return;
+        const ds = dragState;
+        dragState = null;
+        dragGhost.className = 'drag-ghost';
+        dragGhost.innerHTML = '';
+        clearAllCellHighlights();
+        clearWeaponTargetHighlights();
+
+        // 分支 A：限时道具拖拽释放或单击弹小飘窗
+        if (ds.kind === 'consumable') {
+          if (ds.moved && ds.hoverBagIdx >= 0) {
+            applyTimedItemToWeapon(ds.timedItem.id, ds.hoverBagIdx);
+          } else if (!ds.moved) {
+            openItemPopover(ds.timedItem, ds.anchorEl);
+          } else {
+            renderAllEditViews();
+          }
+          return;
+        }
+
+        // 分支 B：武器在双背包间移动与互拖
+        const srcMeta = getGridMeta(ds.sourceGrid);
+
+        // 单击货架武器：自动移入上方我方行囊空位（拿走即消失）
+        if (ds.sourceGrid === 'shelf' && !ds.moved) {
+          const bag = getCurrentBag();
+          const spot = findFirstFreeSpotInGrid(bag, GRID_COLS, GRID_ROWS, ds.itemId, false);
+          if (spot) {
+            bag.push({ ...shelfBag[ds.sourceIdx], ...spot });
+            shelfBag.splice(ds.sourceIdx, 1);
+          }
+          renderAllEditViews();
+          return;
+        }
+
+        if (ds.target && ds.target.valid) {
+          if (ds.target.grid === ds.sourceGrid) {
+            srcMeta.list[ds.sourceIdx] = {
+              itemId: ds.itemId,
+              c: ds.target.c,
+              r: ds.target.r,
+              rot: ds.rot,
+              tempMult: adventure || ds.sourceGrid === 'bag' ? (ds.tempMult || 1) : 1,
+              tempAdd: adventure || ds.sourceGrid === 'bag' ? (ds.tempAdd || 0) : 0
+            };
+          } else {
+            const dstMeta = getGridMeta(ds.target.grid);
+            srcMeta.list.splice(ds.sourceIdx, 1);
+            dstMeta.list.push({
+              itemId: ds.itemId, c: ds.target.c, r: ds.target.r, rot: ds.rot,
+              tempMult: adventure ? ds.tempMult : 1, tempAdd: adventure ? ds.tempAdd : 0
+            });
+          }
+        } else if (ds.sourceGrid === 'bag' && ds.moved && !ds.target) {
+          // 从我方行囊拖至双网格之外直接卸下
+          if (!adventure || putOnShelf(srcMeta.list[ds.sourceIdx])) srcMeta.list.splice(ds.sourceIdx, 1);
+        }
+
+        renderAllEditViews();
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (activePopover) {
+            closeDetailPopover();
+            return;
+          }
+          if (armedConsumableId) {
+            armedConsumableId = null;
+            renderAllEditViews();
+            return;
+          }
+          if (isEditing) closeSlideUpEditor(false);
+          return;
+        }
+        if (!isEditing) return;
+        if (e.key === 'r' || e.key === 'R') {
+          if (dragState && dragState.kind === 'weapon') {
+            const def = ITEMS[dragState.itemId];
+            if (WeaponCatalog.getUniqueRotations(def).length > 1) {
+              dragState.rot = WeaponCatalog.nextRot(def, dragState.rot);
+              updateGhostVisual(dragState.lastGhostGrid);
+              updateDragPosition(dragState.curX, dragState.curY);
+            }
+          } else if (hoveredRef) {
+            tryRotateGridItem(hoveredRef.grid, hoveredRef.idx);
+          }
+        }
+      });
+
+      window.addEventListener('pointerdown', e => {
+        if (!activePopover) return;
+        if (e.target.closest('#detailPopover') || e.target.closest('.timed-art-tile') || e.target.closest('.rune-slot-btn')) return;
+        closeDetailPopover();
+      });
+
+      window.addEventListener('contextmenu', e => {
+        if (!dragState || dragState.kind !== 'weapon') return;
+        e.preventDefault();
+        const def = ITEMS[dragState.itemId];
+        if (WeaponCatalog.getUniqueRotations(def).length > 1) {
+          dragState.rot = WeaponCatalog.nextRot(def, dragState.rot);
+          updateGhostVisual(dragState.lastGhostGrid);
+          updateDragPosition(e.clientX, e.clientY);
+        }
+      });
+
+      /* ================= 9. 9分电影镜头推近 + 60fps 物理抛掷 + 顿帧震屏打击感系统 ================= */
+      const FX_Y_OFF = 84; // fxCanvas top = -84px relative to duel-stage
+
+      /* 9A. 零外链 Web Audio 合成打击音效（仅在真实点击交互时发声，无头截图静默） */
+      const CombatSFX = (() => {
+        let ctx = null;
+        function ensure() {
+          if (isCaptureMode) return null;
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              ctx = new AC();
+            }
+            if (ctx.state === 'suspended') ctx.resume();
+            return ctx;
+          } catch (_) { return null; }
+        }
+        function makeNoiseBuf(ac, sec) {
+          const len = Math.max(1, Math.floor(ac.sampleRate * sec));
+          const buf = ac.createBuffer(1, len, ac.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          return buf;
+        }
+        return {
+          zoomIn() {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(118, now);
+            osc.frequency.exponentialRampToValueAtTime(54, now + 0.28);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+            osc.connect(gain).connect(ac.destination);
+            osc.start(now); osc.stop(now + 0.32);
+          },
+          throwWhoosh(style, idx) {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            const src = ac.createBufferSource();
+            src.buffer = makeNoiseBuf(ac, 0.16);
+            const flt = ac.createBiquadFilter();
+            flt.type = 'bandpass';
+            const f0 = style === 'pierce' ? 1450 : (style === 'arcane' ? 980 : 620);
+            const f1 = style === 'pierce' ? 480 : (style === 'arcane' ? 1760 : 280);
+            flt.frequency.setValueAtTime(f0 * (1 + idx * 0.025), now);
+            flt.frequency.exponentialRampToValueAtTime(f1, now + 0.14);
+            flt.Q.value = style === 'pierce' ? 2.4 : 1.6;
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.09, now + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            src.connect(flt).connect(g).connect(ac.destination);
+            src.start(now); src.stop(now + 0.16);
+          },
+          impact(isCrit, isFinisher, comboIdx) {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            // 低频拳感闷响
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = isFinisher ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(isFinisher ? 175 : (isCrit ? 160 : 138), now);
+            osc.frequency.exponentialRampToValueAtTime(isFinisher ? 30 : 44, now + (isFinisher ? 0.28 : 0.13));
+            g.gain.setValueAtTime(isFinisher ? 0.28 : (isCrit ? 0.21 : 0.15), now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + (isFinisher ? 0.30 : 0.14));
+            osc.connect(g).connect(ac.destination);
+            osc.start(now); osc.stop(now + (isFinisher ? 0.32 : 0.15));
+
+            // 脆响击打瞬态噪声
+            const n = ac.createBufferSource();
+            n.buffer = makeNoiseBuf(ac, 0.07);
+            const nf = ac.createBiquadFilter();
+            nf.type = 'highpass'; nf.frequency.value = 900;
+            const ng = ac.createGain();
+            ng.gain.setValueAtTime(isFinisher ? 0.18 : (isCrit ? 0.13 : 0.09), now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            n.connect(nf).connect(ng).connect(ac.destination);
+            n.start(now); n.stop(now + 0.07);
+
+            // 递进音高连击确认清音
+            const chime = ac.createOscillator();
+            const cg = ac.createGain();
+            const pitch = 392 * Math.pow(2, Math.min(14, comboIdx) / 12);
+            chime.type = 'triangle';
+            chime.frequency.setValueAtTime(pitch, now);
+            chime.frequency.exponentialRampToValueAtTime(pitch * (isFinisher ? 1.5 : 1.12), now + 0.09);
+            cg.gain.setValueAtTime(isFinisher ? 0.12 : (isCrit ? 0.08 : 0.05), now);
+            cg.gain.exponentialRampToValueAtTime(0.001, now + (isFinisher ? 0.26 : 0.10));
+            chime.connect(cg).connect(ac.destination);
+            chime.start(now); chime.stop(now + (isFinisher ? 0.28 : 0.11));
+          },
+          zoomOut() {
+            const ac = ensure(); if (!ac) return;
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(360, now + 0.16);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.045, now + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(g).connect(ac.destination);
+            osc.start(now); osc.stop(now + 0.19);
+          }
+        };
+      })();
+
+      /* 9B. 武器抛掷物理曲线分类（直刺弹道 / 高抛旋转 / 奥术弧光） */
+      function getThrowProfile(itemId) {
+        const style = ITEMS[itemId]?.throwStyle || 'lob';
+        if (style === 'pierce') {
+          return { style: 'pierce', flightSec: 0.26, arcH: 56, ricochet: true, trailColor: '#66F0FF', trailCore: '#F2FFFF' };
+        }
+        if (style === 'arcane') {
+          return { style: 'arcane', flightSec: 0.33, arcH: 98, ricochet: false, trailColor: '#DF7BFF', trailCore: '#FFF0FF' };
+        }
+        return { style: 'lob', flightSec: 0.36, arcH: 152, ricochet: true, trailColor: '#FFA942', trailCore: '#FFF6CC' };
+      }
+
+      /* 9C. 60fps 战斗动画与 VFX 物理世界 */
+      const fxWorld = {
+        rafId: null,
+        lastTs: 0,
+        hitstopSec: 0,
+        trauma: 0,
+        shakeBiasX: 1,
+        projectiles: [],
+        sparks: [],
+        shockwaves: [],
+        starbursts: [],
+        launchRings: [],
+        dusts: [],
+        playerSpring: { x: 0, vx: 0, rot: 0, vrot: 0, sx: 1, vsx: 0, sy: 1, vsy: 0 },
+        enemySpring:  { x: 0, vx: 0, rot: 0, vrot: 0, sx: 1, vsx: 0, sy: 1, vsy: 0 }
+      };
+
+      function resetSpring(s) {
+        s.x = 0; s.vx = 0; s.rot = 0; s.vrot = 0;
+        s.sx = 1; s.vsx = 0; s.sy = 1; s.vsy = 0;
+      }
+
+      function stepSpring(s, dt, k = 280, d = 17.5) {
+        const ax = -k * s.x - d * s.vx;
+        s.vx += ax * dt; s.x += s.vx * dt;
+        const ar = -k * s.rot - d * s.vrot;
+        s.vrot += ar * dt; s.rot += s.vrot * dt;
+        const asx = -k * (s.sx - 1) - d * s.vsx;
+        s.vsx += asx * dt; s.sx += s.vsx * dt;
+        const asy = -k * (s.sy - 1) - d * s.vsy;
+        s.vsy += asy * dt; s.sy += s.vsy * dt;
+      }
+
+      function applyActorRigTransforms() {
+        const p = fxWorld.playerSpring;
+        playerRig.style.transform = `translate3d(${p.x.toFixed(2)}px, 0, 0) rotate(${p.rot.toFixed(2)}deg) scale(${p.sx.toFixed(3)}, ${p.sy.toFixed(3)})`;
+        playerShadow.style.transform = `translate3d(${(p.x * 0.72).toFixed(2)}px, 0, 0) scaleX(${(1 + (p.sx - 1) * 0.5).toFixed(3)})`;
+
+        const e = fxWorld.enemySpring;
+        enemyRig.style.transform = `translate3d(${e.x.toFixed(2)}px, 0, 0) rotate(${e.rot.toFixed(2)}deg) scale(${e.sx.toFixed(3)}, ${e.sy.toFixed(3)})`;
+        enemyShadow.style.transform = `translate3d(${(e.x * 0.78).toFixed(2)}px, 0, 0) scaleX(${(1 + (e.sx - 1) * 0.45).toFixed(3)})`;
+      }
+
+      function stopCombatCinemaFx() {
+        if (fxWorld.rafId) {
+          cancelAnimationFrame(fxWorld.rafId);
+          fxWorld.rafId = null;
+        }
+        fxWorld.hitstopSec = 0;
+        fxWorld.trauma = 0;
+        fxWorld.projectiles.forEach(pr => pr.el && pr.el.remove());
+        fxWorld.projectiles = [];
+        fxWorld.sparks = [];
+        fxWorld.shockwaves = [];
+        fxWorld.starbursts = [];
+        fxWorld.launchRings = [];
+        fxWorld.dusts = [];
+        resetSpring(fxWorld.playerSpring);
+        resetSpring(fxWorld.enemySpring);
+        playerRig.style.transform = '';
+        enemyRig.style.transform = '';
+        playerShadow.style.transform = '';
+        enemyShadow.style.transform = '';
+        enemyRig.classList.remove('is-white-flash', 'is-hit-rim');
+        cameraShakeLayer.style.transform = '';
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        fxLayer.innerHTML = '';
+      }
+
+      function ensureFxLoop() {
+        if (fxWorld.rafId) return;
+        fxWorld.lastTs = performance.now();
+        fxWorld.rafId = requestAnimationFrame(tickFxWorld);
+      }
+
+      function spawnDustPuffs(x, y, dirX, count) {
+        for (let i = 0; i < count; i++) {
+          fxWorld.dusts.push({
+            x: x + (Math.random() * 24 - 12),
+            y: y + (Math.random() * 8 - 4),
+            vx: dirX * (55 + Math.random() * 95),
+            vy: -(24 + Math.random() * 48),
+            r: 8 + Math.random() * 10,
+            age: 0,
+            life: 0.28 + Math.random() * 0.18
+          });
+        }
+      }
+
+      function spawnLaunchMuzzle(x, y, color) {
+        fxWorld.launchRings.push({ x, y, age: 0, life: 0.20, color });
+        spawnDustPuffs(324, 330, -1, 4);
+      }
+
+      function spawnImpactVfx(x, y, power, color, isFinisher) {
+        // 1. 双层扩张冲击波
+        fxWorld.shockwaves.push({ x, y, r0: 14, r1: (isFinisher ? 132 : 76 * power), color, lw: isFinisher ? 8 : 5, age: 0, life: isFinisher ? 0.34 : 0.24 });
+        if (power >= 1.2 || isFinisher) {
+          fxWorld.shockwaves.push({ x, y, r0: 8, r1: (isFinisher ? 174 : 108 * power), color: '#FFF6CC', lw: 3.5, age: 0, life: isFinisher ? 0.40 : 0.28 });
+        }
+        // 2. 漫画粗黑边星芒 + 斜切闪光
+        fxWorld.starbursts.push({
+          x, y,
+          rot: (Math.random() * 50 - 25) * Math.PI / 180,
+          slashAngle: (-38 + Math.random() * 28) * Math.PI / 180,
+          size: isFinisher ? 82 : (48 * power),
+          color,
+          age: 0,
+          life: isFinisher ? 0.24 : 0.16
+        });
+        // 3. 方向性飞溅火星与打击碎片
+        const sparkCount = isFinisher ? 24 : Math.round(10 * power);
+        for (let i = 0; i < sparkCount; i++) {
+          const ang = (Math.random() * 1.45 - 0.72) * Math.PI; // 偏向右后方飞溅
+          const spd = (190 + Math.random() * 390) * (isFinisher ? 1.28 : 1);
+          fxWorld.sparks.push({
+            x, y,
+            vx: Math.cos(ang) * spd + 110,
+            vy: Math.sin(ang) * spd - 95,
+            len: (10 + Math.random() * 14) * (isFinisher ? 1.25 : 1),
+            size: (2.8 + Math.random() * 3.0) * (isFinisher ? 1.2 : 1),
+            color: i % 3 === 0 ? '#FFFDF0' : (i % 3 === 1 ? color : '#FF723B'),
+            age: 0,
+            life: 0.24 + Math.random() * 0.26
+          });
+        }
+        // 4. 敌人脚底击退扬尘
+        spawnDustPuffs(912, 332, 1, isFinisher ? 8 : 4);
+      }
+
+      function triggerHeroThrowPose(isSuper) {
+        const p = fxWorld.playerSpring;
+        // 蓄力后仰
+        p.x = -15; p.vx = -60;
+        p.rot = -10.5; p.vrot = -40;
+        p.sx = 0.89; p.sy = 1.11;
+        // 55ms 后猛然挥臂前倾掷出
+        salvoTimers.push(setTimeout(() => {
+          p.x = isSuper ? 40 : 32;
+          p.vx = 130;
+          p.rot = isSuper ? 12.5 : 9.5;
+          p.vrot = 55;
+          p.sx = 1.16; p.sy = 0.87;
+        }, 55));
+      }
+
+      function triggerEnemyHitReaction(power, isFinisher) {
+        const e = fxWorld.enemySpring;
+        e.x = Math.min(62, e.x + 18 * power);
+        e.vx += 245 * power;
+        e.rot = Math.min(20, e.rot + 7.2 * power);
+        e.vrot += 110 * power;
+        e.sx = Math.max(0.70, 1 - 0.17 * power);
+        e.sy = Math.min(1.30, 1 + 0.18 * power);
+
+        // 纯白受击闪帧 → 猩红受击余光
+        enemyRig.classList.remove('is-hit-rim');
+        enemyRig.classList.add('is-white-flash');
+        salvoTimers.push(setTimeout(() => {
+          enemyRig.classList.remove('is-white-flash');
+          enemyRig.classList.add('is-hit-rim');
+        }, isFinisher ? 85 : 55));
+        salvoTimers.push(setTimeout(() => {
+          enemyRig.classList.remove('is-hit-rim');
+        }, isFinisher ? 240 : 155));
+
+        // 镜头震动与重击屏幕微闪
+        fxWorld.trauma = Math.min(1, fxWorld.trauma + (isFinisher ? 0.95 : 0.36 * power));
+        fxWorld.shakeBiasX = 1;
+
+        if (power >= 1.25 || isFinisher) {
+          cinemaImpactFlash.classList.remove('is-heavy', 'is-finisher');
+          void cinemaImpactFlash.offsetWidth;
+          cinemaImpactFlash.classList.add(isFinisher ? 'is-finisher' : 'is-heavy');
+          salvoTimers.push(setTimeout(() => {
+            cinemaImpactFlash.classList.remove('is-heavy', 'is-finisher');
+          }, isFinisher ? 130 : 75));
+        }
+        if (isFinisher) {
+          stageEl.classList.add('is-finisher-punch');
+          salvoTimers.push(setTimeout(() => stageEl.classList.remove('is-finisher-punch'), 260));
+        }
+      }
+
+      function spawnFloatNum(text, cls, pos) {
+        const el = document.createElement('div');
+        el.className = `fx-float-num ${cls}` + (pos && pos.static ? ' is-static-capture' : '');
+        const x = pos && pos.x != null ? pos.x : (892 + (Math.random() * 96 - 48));
+        const y = pos && pos.y != null ? pos.y : (116 + (Math.random() * 44 - 22));
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.textContent = text;
+        fxLayer.appendChild(el);
+        if (!pos || !pos.static) {
+          const ttl = cls === 'burst-total' ? 1280 : 960;
+          salvoTimers.push(setTimeout(() => el.remove(), ttl));
+        }
+      }
+
+      function renderFxCanvas() {
+        const ctx = fxCtx;
+        ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+        // 1. 地面动态投影（随抛物线高度自动缩放明暗）
+        for (const pr of fxWorld.projectiles) {
+          const alt = Math.max(0, 334 - pr.y);
+          const s = Math.max(0.38, 1 - alt / 260);
+          ctx.save();
+          ctx.fillStyle = `rgba(14, 10, 16, ${(0.50 * s * pr.opacity).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(pr.x, 334 + FX_Y_OFF, 34 * s, 8.5 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. 扬尘烟团
+        for (const d of fxWorld.dusts) {
+          const k = d.age / d.life;
+          const alpha = (1 - k) * 0.56;
+          ctx.save();
+          ctx.fillStyle = `rgba(182, 154, 134, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y + FX_Y_OFF, d.r * (0.7 + k * 1.15), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. 武器抛掷丝滑渐变锥形缎带尾迹（无断节珠点，零锯齿动漫速度弧！）
+        function drawTaperedRibbon(pts, maxHalfW, fillStyle, alpha) {
+          const n = pts.length;
+          if (n < 2) return;
+          const leftSide = [];
+          const rightSide = [];
+          for (let i = 0; i < n; i++) {
+            const p = pts[i];
+            const prev = pts[Math.max(0, i - 1)];
+            const next = pts[Math.min(n - 1, i + 1)];
+            let tx = next.x - prev.x, ty = next.y - prev.y;
+            const len = Math.hypot(tx, ty) || 1;
+            tx /= len; ty /= len;
+            const nx = -ty, ny = tx;
+            const frac = i / (n - 1);
+            const hw = maxHalfW * Math.pow(frac, 1.35);
+            leftSide.push({ x: p.x + nx * hw, y: p.y + ny * hw + FX_Y_OFF });
+            rightSide.push({ x: p.x - nx * hw, y: p.y - ny * hw + FX_Y_OFF });
+          }
+          ctx.save();
+          const pStart = pts[0], pEnd = pts[n - 1];
+          const grad = ctx.createLinearGradient(pStart.x, pStart.y + FX_Y_OFF, pEnd.x, pEnd.y + FX_Y_OFF);
+          grad.addColorStop(0, 'rgba(255,255,255,0)');
+          grad.addColorStop(0.35, fillStyle);
+          grad.addColorStop(1, fillStyle);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(leftSide[0].x, leftSide[0].y);
+          for (let i = 1; i < n; i++) ctx.lineTo(leftSide[i].x, leftSide[i].y);
+          for (let i = n - 1; i >= 0; i--) ctx.lineTo(rightSide[i].x, rightSide[i].y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const pr of fxWorld.projectiles) {
+          if (pr.phase !== 'flight' || pr.trail.length < 2) continue;
+          const baseHW = pr.isSuper ? 13 : (pr.profile.style === 'pierce' ? 7 : 10);
+          drawTaperedRibbon(pr.trail, baseHW, pr.trailColor, pr.isSuper ? 0.82 : 0.64);
+          drawTaperedRibbon(pr.trail, baseHW * 0.42, pr.trailCore, 0.92);
+        }
+
+        // 4. 英雄出手爆发气环 + 速度线
+        for (const lr of fxWorld.launchRings) {
+          const k = lr.age / lr.life;
+          const a = 1 - k;
+          ctx.save();
+          ctx.translate(lr.x, lr.y + FX_Y_OFF);
+          ctx.strokeStyle = lr.color;
+          ctx.globalAlpha = a * 0.85;
+          ctx.lineWidth = 4.5 * a;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 12 + k * 24, 24 + k * 34, 0.12, 0, Math.PI * 2);
+          ctx.stroke();
+          // 5 条放射速度线
+          ctx.strokeStyle = '#FFF9DC';
+          ctx.lineWidth = 3 * a;
+          ctx.lineCap = 'round';
+          for (let j = -2; j <= 2; j++) {
+            const ang = j * 0.24 - 0.14;
+            const r1 = 18 + k * 14;
+            const r2 = 42 + k * 42;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+            ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 5. 扩张冲击波圆环
+        for (const sw of fxWorld.shockwaves) {
+          const k = sw.age / sw.life;
+          const ease = 1 - Math.pow(1 - k, 3);
+          const rad = sw.r0 + (sw.r1 - sw.r0) * ease;
+          const a = 1 - k;
+          ctx.save();
+          ctx.translate(sw.x, sw.y + FX_Y_OFF);
+          ctx.scale(0.84, 1.08);
+          ctx.strokeStyle = '#141218';
+          ctx.globalAlpha = a * 0.72;
+          ctx.lineWidth = sw.lw * a + 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = a * 0.95;
+          ctx.lineWidth = Math.max(1.5, sw.lw * a);
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6. miniMal 漫画粗黑描边星芒 + 斜向斩击光刃
+        for (const sb of fxWorld.starbursts) {
+          const k = sb.age / sb.life;
+          const sc = 0.65 + Math.sin(Math.min(1, k * 2.2) * Math.PI * 0.5) * 0.65;
+          const a = 1 - Math.pow(k, 1.8);
+          ctx.save();
+          ctx.translate(sb.x, sb.y + FX_Y_OFF);
+          ctx.globalAlpha = a;
+
+          // 斜切高光斩痕
+          ctx.save();
+          ctx.rotate(sb.slashAngle);
+          const slLen = sb.size * 1.95 * sc;
+          const slW = sb.size * 0.18 * (1 - k * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(-slLen, 0);
+          ctx.quadraticCurveTo(0, -slW, slLen, 0);
+          ctx.quadraticCurveTo(0, slW, -slLen, 0);
+          ctx.fillStyle = sb.color;
+          ctx.strokeStyle = '#141218';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.fill();
+          ctx.restore();
+
+          // 八角漫画爆裂星芒
+          ctx.rotate(sb.rot);
+          const spikes = 8;
+          ctx.beginPath();
+          for (let i = 0; i < spikes * 2; i++) {
+            const ang = (i * Math.PI) / spikes;
+            const rad = (i % 2 === 0 ? sb.size : sb.size * 0.34) * sc;
+            if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = '#141218';
+          ctx.lineWidth = 5;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.fillStyle = sb.color;
+          ctx.fill();
+
+          // 炽白星核
+          ctx.beginPath();
+          ctx.arc(0, 0, sb.size * 0.24 * sc, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFDF5';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 7. 物理打击飞溅火花
+        for (const sp of fxWorld.sparks) {
+          const k = sp.age / sp.life;
+          const a = 1 - k;
+          const spd = Math.hypot(sp.vx, sp.vy) || 1;
+          const nx = sp.vx / spd, ny = sp.vy / spd;
+          const tailLen = sp.len * (1 - k * 0.55);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#141218';
+          ctx.lineWidth = sp.size * a + 3;
+          ctx.beginPath();
+          ctx.moveTo(sp.x, sp.y + FX_Y_OFF);
+          ctx.lineTo(sp.x - nx * tailLen, sp.y - ny * tailLen + FX_Y_OFF);
+          ctx.stroke();
+
+          ctx.strokeStyle = sp.color;
+          ctx.lineWidth = Math.max(1.5, sp.size * a);
+          ctx.beginPath();
+          ctx.moveTo(sp.x, sp.y + FX_Y_OFF);
+          ctx.lineTo(sp.x - nx * tailLen, sp.y - ny * tailLen + FX_Y_OFF);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function tickFxWorld(now) {
+        const rawDt = Math.min(0.05, Math.max(0.001, (now - fxWorld.lastTs) / 1000));
+        fxWorld.lastTs = now;
+
+        // 方向性 Trauma 震屏（即使顿帧期间依然微颤，增强打击冲击感！）
+        if (fxWorld.trauma > 0.004) {
+          const mag = fxWorld.trauma * fxWorld.trauma;
+          const sx = (Math.random() * 2 - 0.65) * 18 * mag * fxWorld.shakeBiasX;
+          const sy = (Math.random() * 2 - 1) * 12 * mag;
+          const sr = (Math.random() * 2 - 1) * 0.68 * mag;
+          cameraShakeLayer.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${sr.toFixed(2)}deg)`;
+          fxWorld.trauma = Math.max(0, fxWorld.trauma - rawDt * 2.65);
+        } else {
+          cameraShakeLayer.style.transform = '';
+        }
+
+        // 顿帧冻结检测（Hitstop）
+        let simDt = rawDt;
+        if (fxWorld.hitstopSec > 0) {
+          fxWorld.hitstopSec -= rawDt;
+          simDt = 0;
+        }
+
+        if (simDt > 0) {
+          stepSpring(fxWorld.playerSpring, simDt, 260, 17);
+          stepSpring(fxWorld.enemySpring, simDt, 290, 16.5);
+          applyActorRigTransforms();
+
+          // 更新飞行与弹飞中的武器
+          for (let i = fxWorld.projectiles.length - 1; i >= 0; i--) {
+            const pr = fxWorld.projectiles[i];
+            if (pr.phase === 'flight') {
+              pr.age += simDt;
+              const t = Math.min(1, pr.age / pr.duration);
+              const prevX = pr.x, prevY = pr.y;
+
+              if (pr.profile.style === 'pierce') {
+                const u = t * t * 0.35 + t * 0.65;
+                pr.x = pr.x0 + (pr.x1 - pr.x0) * u;
+                pr.y = pr.y0 + (pr.y1 - pr.y0) * u - 4 * pr.arcH * u * (1 - u);
+                const dx = pr.x - prevX, dy = pr.y - prevY;
+                if (Math.hypot(dx, dy) > 0.2) pr.rot = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+              } else if (pr.profile.style === 'arcane') {
+                pr.x = pr.x0 + (pr.x1 - pr.x0) * t;
+                const weave = Math.sin(t * Math.PI * 2.4) * 20 * Math.sin(t * Math.PI);
+                pr.y = pr.y0 + (pr.y1 - pr.y0) * t - 4 * pr.arcH * t * (1 - t) + weave;
+                pr.rot = pr.rot0 + pr.spinDeg * t;
+                if (Math.random() < 0.7) {
+                  fxWorld.sparks.push({
+                    x: pr.x, y: pr.y,
+                    vx: (Math.random() - 0.5) * 90 - 60,
+                    vy: (Math.random() - 0.5) * 90,
+                    len: 7, size: 3.2, color: '#F0A8FF', age: 0, life: 0.22
+                  });
+                }
+              } else {
+                // 高抛重物抛物线 + 呼啸前滚翻
+                pr.x = pr.x0 + (pr.x1 - pr.x0) * t;
+                pr.y = pr.y0 + (pr.y1 - pr.y0) * t - 4 * pr.arcH * t * (1 - t);
+                pr.rot = pr.rot0 + pr.spinDeg * t;
+              }
+              pr.scale = (pr.isSuper ? 1.12 : 1) * (1 + 0.16 * Math.sin(Math.PI * t));
+              pr.trail.push({ x: pr.x, y: pr.y });
+              if (pr.trail.length > 13) pr.trail.shift();
+
+              if (t >= 1) {
+                if (pr.onHit) pr.onHit(pr);
+                if (pr.profile.ricochet) {
+                  pr.phase = 'ricochet';
+                  pr.age = 0;
+                  pr.ricochetLife = 0.36;
+                  pr.vx = -(155 + Math.random() * 115);
+                  pr.vy = -(250 + Math.random() * 140);
+                  pr.vrot = -(460 + Math.random() * 240);
+                  pr.trail = [];
+                } else {
+                  if (pr.el) pr.el.remove();
+                  fxWorld.projectiles.splice(i, 1);
+                  continue;
+                }
+              }
+            } else {
+              // 撞击后物理弹飞并淡出
+              pr.age += simDt;
+              pr.vy += 1550 * simDt;
+              pr.x += pr.vx * simDt;
+              pr.y += pr.vy * simDt;
+              pr.rot += pr.vrot * simDt;
+              const k = pr.age / pr.ricochetLife;
+              pr.opacity = Math.max(0, 1 - k * k);
+              if (k >= 1) {
+                if (pr.el) pr.el.remove();
+                fxWorld.projectiles.splice(i, 1);
+                continue;
+              }
+            }
+
+            if (pr.el) {
+              pr.el.style.opacity = pr.opacity.toFixed(3);
+              pr.el.style.transform = `translate3d(${pr.x.toFixed(1)}px, ${pr.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${pr.rot.toFixed(1)}deg) scale(${pr.scale.toFixed(3)})`;
+            }
+          }
+
+          // 更新各粒子系统
+          for (let i = fxWorld.sparks.length - 1; i >= 0; i--) {
+            const sp = fxWorld.sparks[i];
+            sp.age += simDt;
+            sp.vy += 880 * simDt;
+            sp.vx *= (1 - 2.2 * simDt);
+            sp.x += sp.vx * simDt;
+            sp.y += sp.vy * simDt;
+            if (sp.age >= sp.life) fxWorld.sparks.splice(i, 1);
+          }
+          for (let i = fxWorld.shockwaves.length - 1; i >= 0; i--) {
+            fxWorld.shockwaves[i].age += simDt;
+            if (fxWorld.shockwaves[i].age >= fxWorld.shockwaves[i].life) fxWorld.shockwaves.splice(i, 1);
+          }
+          for (let i = fxWorld.starbursts.length - 1; i >= 0; i--) {
+            fxWorld.starbursts[i].age += simDt;
+            if (fxWorld.starbursts[i].age >= fxWorld.starbursts[i].life) fxWorld.starbursts.splice(i, 1);
+          }
+          for (let i = fxWorld.launchRings.length - 1; i >= 0; i--) {
+            fxWorld.launchRings[i].age += simDt;
+            if (fxWorld.launchRings[i].age >= fxWorld.launchRings[i].life) fxWorld.launchRings.splice(i, 1);
+          }
+          for (let i = fxWorld.dusts.length - 1; i >= 0; i--) {
+            const d = fxWorld.dusts[i];
+            d.age += simDt;
+            d.x += d.vx * simDt;
+            d.y += d.vy * simDt;
+            d.vx *= (1 - 3 * simDt);
+            if (d.age >= d.life) fxWorld.dusts.splice(i, 1);
+          }
+        }
+
+        renderFxCanvas();
+
+        const hasActive =
+          isFiringSalvo ||
+          fxWorld.trauma > 0.005 ||
+          fxWorld.hitstopSec > 0 ||
+          fxWorld.projectiles.length > 0 ||
+          fxWorld.sparks.length > 0 ||
+          fxWorld.shockwaves.length > 0 ||
+          fxWorld.starbursts.length > 0 ||
+          fxWorld.launchRings.length > 0 ||
+          fxWorld.dusts.length > 0 ||
+          Math.abs(fxWorld.enemySpring.x) > 0.25 ||
+          Math.abs(fxWorld.playerSpring.x) > 0.25;
+
+        if (hasActive) {
+          fxWorld.rafId = requestAnimationFrame(tickFxWorld);
+        } else {
+          fxWorld.rafId = null;
+          fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+          cameraShakeLayer.style.transform = '';
+          playerRig.style.transform = '';
+          enemyRig.style.transform = '';
+          playerShadow.style.transform = '';
+          enemyShadow.style.transform = '';
+        }
+      }
+
+      function launchPhysicsWeapon(slot, shotIdx, isFinisher, onHitCb) {
+        const profile = getThrowProfile(slot.def.id);
+        const isSuper = (slot.entry && ((slot.entry.tempMult || 1) > 1 || (slot.entry.tempAdd || 0) > 0)) || slot.shotDmg >= 62 || isFinisher;
+        const x0 = 428 + (Math.random() * 14 - 7);
+        const y0 = 228 + (Math.random() * 18 - 9);
+        const x1 = 886 + (Math.random() * 34 - 17);
+        const y1 = 222 + (Math.random() * 44 - 22);
+        const arcH = profile.arcH + (Math.random() * 26 - 10) + (isFinisher ? 26 : 0);
+
+        const el = document.createElement('img');
+        el.className = 'fx-proj-node' + (isSuper ? ' is-super' : (profile.style === 'arcane' ? ' is-arcane' : ''));
+        el.src = slot.def.proj || slot.def.icon;
+        el.alt = '';
+        el.style.transform = `translate3d(${x0}px, ${y0}px, 0) translate(-50%, -50%)`;
+        fxLayer.appendChild(el);
+
+        const trailColor = isSuper ? '#FFD44F' : profile.trailColor;
+        const trailCore  = isSuper ? '#FFFDF0' : profile.trailCore;
+
+        triggerHeroThrowPose(isSuper);
+        salvoTimers.push(setTimeout(() => {
+          spawnLaunchMuzzle(x0 + 14, y0, trailColor);
+          CombatSFX.throwWhoosh(profile.style, shotIdx);
+        }, 52));
+
+        const pr = {
+          el,
+          slot,
+          profile,
+          isSuper,
+          isFinisher,
+          phase: 'flight',
+          age: 0,
+          duration: profile.flightSec * (isFinisher ? 1.14 : 1),
+          x0, y0, x1, y1,
+          x: x0, y: y0,
+          arcH,
+          rot0: profile.style === 'pierce' ? 18 : -35,
+          rot: profile.style === 'pierce' ? 18 : -35,
+          spinDeg: profile.style === 'arcane' ? 280 : (580 + Math.random() * 200),
+          scale: isSuper ? 1.12 : 1,
+          opacity: 1,
+          trail: [{ x: x0, y: y0 }],
+          trailColor,
+          trailCore,
+          onHit: onHitCb
+        };
+
+        // 与蓄力同步：52ms 挥臂出手瞬间正式起飞
+        el.style.opacity = '0';
+        salvoTimers.push(setTimeout(() => {
+          el.style.opacity = '1';
+          fxWorld.projectiles.push(pr);
+          ensureFxLoop();
+        }, 52));
+      }
+
+      /* 9D. 完整电影化齐射流程：菜单缩下 → 推近镜头 → 物理抛掷与打击感 → 菜单平滑回归 */
+      function fireBackpackSalvo() {
+        if (battleFinished) { Adventure.go('map'); return; }
+        if (isFiringSalvo || isEditing || liveSlots.length === 0) return;
+        closeDetailPopover();
+        hideItemTooltip();
+        armedConsumableId = null;
+        stopCombatCinemaFx();
+
+        isFiringSalvo = true;
+        btnAttack.disabled = true;
+        btnAttackLabel.textContent = '齐射中...';
+
+        const ordered = [...liveSlots]
+          .sort((a, b) => (a.r - b.r) || (a.c - b.c))
+          .map(slot => ({ ...slot, shotDmg: slot.effDmg }));
+
+        // 构建底部齐射序列条
+        cinemaSalvoStrip.innerHTML = ordered.map((slot, idx) => {
+          const isBoosted = (slot.entry && ((slot.entry.tempMult || 1) > 1 || (slot.entry.tempAdd || 0) > 0));
+          return `<div class="salvo-pip rarity-${slot.def.rarity}${isBoosted ? ' is-boosted' : ''}" data-pip-idx="${idx}"><img src="${slot.def.icon}" alt="${slot.def.name}" /></div>`;
+        }).join('');
+        const pipEls = [...cinemaSalvoStrip.querySelectorAll('.salvo-pip')];
+
+        cinemaComboNum.textContent = '0';
+        cinemaBurstDmg.textContent = '0';
+        cinemaComboHud.classList.remove('has-hits', 'is-pop');
+
+        // Phase 1：底部三栏与顶栏收起，电影黑边入场，镜头平滑拉近聚焦对决！
+        stageEl.classList.add('is-attacking');
+        CombatSFX.zoomIn();
+        ensureFxLoop();
+
+        let hitCount = 0;
+        let burstSum = 0;
+        let finishedHits = 0;
+        attackCount += 1;
+        lastBurstDmg = 0;
+        syncHud();
+
+        const introMs = 380; // 等待菜单缩下去 & 镜头推进到位
+        const stepMs = ordered.length > 9 ? 115 : 145;
+
+        function finishSalvoSequence() {
+          // 终结技总伤大印章
+          spawnFloatNum(`总伤 -${burstSum}!`, 'burst-total', { x: 896, y: 54 });
+
+          // 停顿 760ms 让玩家尽情回味终结打击与连击数字，再拉远镜头并优雅升起菜单！
+          salvoTimers.push(setTimeout(() => {
+            stageEl.classList.remove('is-attacking', 'is-finisher-punch');
+            CombatSFX.zoomOut();
+            // 攻击完成后：清除本轮所有【限时道具】临时效果，【符文】永久保留！
+            const clearedTimed = clearAllTimedBuffsAfterAttack();
+            if (adventure) {
+              shelfBag.forEach(entry => { entry.tempAdd = 0; entry.tempMult = 1; });
+              advanceAdventureRound(burstSum);
+            }
+            isFiringSalvo = false;
+            btnAttack.disabled = false;
+            btnAttackLabel.textContent = battleFinished
+              ? (adventure.hp > 0 ? '胜利 · 返回地图' : '落败 · 查看结算') : '攻击';
+            if (battleFinished) document.getElementById('btnOpenEditor').disabled = true;
+            if (clearedTimed) {
+              renderAllEditViews();
+            } else {
+              syncHud();
+            }
+            saveAdventureBattle();
+          }, 760));
+        }
+
+        // Phase 2：按行囊顺序逐件蓄力抛掷 + 真实命中触发打击感
+        ordered.forEach((slot, i) => {
+          const isFinisher = i === ordered.length - 1;
+          salvoTimers.push(setTimeout(() => {
+            if (pipEls[i]) pipEls[i].classList.add('is-firing');
+
+            launchPhysicsWeapon(slot, i, isFinisher, pr => {
+              if (pipEls[i]) {
+                pipEls[i].classList.remove('is-firing');
+                pipEls[i].classList.add('is-fired');
+              }
+
+              hitCount += 1;
+              burstSum += slot.shotDmg;
+              lastBurstDmg = burstSum;
+              totalDummyDmg += slot.shotDmg;
+              if (adventure) roundDamage = burstSum;
+              syncHud();
+
+              // 更新右上角电影连击 HUD
+              cinemaComboNum.textContent = String(hitCount);
+              cinemaBurstDmg.textContent = String(burstSum);
+              cinemaComboHud.classList.add('has-hits');
+              cinemaComboHud.classList.remove('is-pop');
+              void cinemaComboHud.offsetWidth;
+              cinemaComboHud.classList.add('is-pop');
+              salvoTimers.push(setTimeout(() => cinemaComboHud.classList.remove('is-pop'), 130));
+
+              const isCrit = pr.isSuper || slot.shotDmg >= 58;
+              const power = isFinisher ? 1.85 : (isCrit ? 1.38 : 0.96);
+
+              // 顿帧（Hitstop）+ 敌方白闪压扁击退 + 镜头震动 + 漫画星芒冲击波 + 音效
+              if (isFinisher) fxWorld.hitstopSec = 0.088;
+              else if (isCrit) fxWorld.hitstopSec = 0.040;
+
+              triggerEnemyHitReaction(power, isFinisher);
+              spawnImpactVfx(pr.x, pr.y, power, isCrit ? '#FFE058' : pr.trailColor, isFinisher);
+              CombatSFX.impact(isCrit, isFinisher, hitCount - 1);
+
+              const numText = isCrit ? `-${slot.shotDmg}!` : `-${slot.shotDmg}`;
+              spawnFloatNum(numText, isCrit ? 'crit' : 'dmg', {
+                x: pr.x + (Math.random() * 68 - 34),
+                y: pr.y - 78 + (Math.random() * 26 - 13)
+              });
+
+              finishedHits += 1;
+              if (finishedHits === ordered.length) {
+                finishSalvoSequence();
+              }
+            });
+          }, introMs + i * stepMs));
+        });
+      }
+
+      /* 9E. 确定性电影攻击定格验收渲染（?mode=capture&cinema=attack） */
+      function renderStaticCinemaAttackDemo(curBag, summary) {
+        stopCombatCinemaFx();
+        stageEl.classList.add('is-attacking');
+        const ordered = [...liveSlots]
+          .sort((a, b) => (a.r - b.r) || (a.c - b.c))
+          .map(slot => ({ ...slot, shotDmg: slot.effDmg }));
+
+        cinemaSalvoStrip.innerHTML = ordered.map((slot, idx) => {
+          const isBoosted = (slot.entry && ((slot.entry.tempMult || 1) > 1 || (slot.entry.tempAdd || 0) > 0));
+          const stateCls = idx < 6 ? ' is-fired' : (idx === 6 ? ' is-firing' : '');
+          return `<div class="salvo-pip rarity-${slot.def.rarity}${isBoosted ? ' is-boosted' : ''}${stateCls}"><img src="${slot.def.icon}" alt="${slot.def.name}" /></div>`;
+        }).join('');
+
+        cinemaComboNum.textContent = String(ordered.length);
+        cinemaBurstDmg.textContent = String(summary.dmg);
+        cinemaComboHud.classList.add('has-hits', 'is-pop');
+        cinemaImpactFlash.classList.add('is-heavy');
+
+        // 英雄挥臂前倾掷出姿态 + 敌人白闪压扁击退姿态
+        fxWorld.playerSpring.x = 32; fxWorld.playerSpring.rot = 10.5; fxWorld.playerSpring.sx = 1.13; fxWorld.playerSpring.sy = 0.89;
+        fxWorld.enemySpring.x = 34; fxWorld.enemySpring.rot = 11.5; fxWorld.enemySpring.sx = 0.78; fxWorld.enemySpring.sy = 1.21;
+        applyActorRigTransforms();
+        enemyRig.classList.add('is-white-flash');
+
+        // 出手气环（位于英雄出手前方，完全不遮挡面部！）+ 英雄与敌方脚底扬尘
+        fxWorld.launchRings.push({ x: 444, y: 226, age: 0.05, life: 0.20, color: '#FFD44F' });
+        fxWorld.dusts.push(
+          { x: 312, y: 332, vx: 0, vy: 0, r: 16, age: 0.08, life: 0.35 },
+          { x: 294, y: 324, vx: 0, vy: 0, r: 12, age: 0.14, life: 0.35 },
+          { x: 924, y: 334, vx: 0, vy: 0, r: 20, age: 0.07, life: 0.35 },
+          { x: 948, y: 322, vx: 0, vy: 0, r: 14, age: 0.12, life: 0.35 }
+        );
+
+        // 3 件真实物理抛掷武器：1) 超级金光高速羽箭 2) 高抛旋转圆盾 3) 刚掷出的狮心护手
+        function addStaticFlight(imgSrc, x0, y0, x1, y1, arcH, t, style, rotDeg, isSuper, trailColor, trailCore) {
+          const pts = [];
+          for (let s = 0; s <= 16; s++) {
+            const ts = Math.max(0, t - (16 - s) * 0.032);
+            pts.push({
+              x: x0 + (x1 - x0) * ts,
+              y: y0 + (y1 - y0) * ts - 4 * arcH * ts * (1 - ts)
+            });
+          }
+          const cur = pts[pts.length - 1];
+          const el = document.createElement('img');
+          el.className = 'fx-proj-node' + (isSuper ? ' is-super' : '');
+          el.src = imgSrc; el.alt = '';
+          el.style.transform = `translate3d(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${rotDeg}deg) scale(${isSuper ? 1.18 : 1.04})`;
+          fxLayer.appendChild(el);
+          fxWorld.projectiles.push({
+            el, phase: 'flight', x: cur.x, y: cur.y, opacity: 1, isSuper,
+            profile: { style }, trail: pts, trailColor, trailCore
+          });
+        }
+
+        addStaticFlight(ITEMS.weapon_4.icon, 432, 232, 884, 218, 52, 0.72, 'pierce', 86, true, '#FFD44F', '#FFFDF0');
+        addStaticFlight(ITEMS.weapon_7.icon, 432, 224, 888, 228, 162, 0.44, 'lob', 228, false, '#FFA942', '#FFF6CC');
+        addStaticFlight(ITEMS.weapon_6.icon, 436, 234, 890, 234, 128, 0.19, 'lob', 88, false, '#FF9B42', '#FFF4C8');
+
+        // 命中弹飞中的赛博光镰（清晰展示物理撞击弹开感！）
+        const bounceEl = document.createElement('img');
+        bounceEl.className = 'fx-proj-node';
+        bounceEl.src = ITEMS.weapon_10.icon; bounceEl.alt = '';
+        bounceEl.style.opacity = '0.88';
+        bounceEl.style.transform = 'translate3d(742px, 124px, 0) translate(-50%, -50%) rotate(-128deg) scale(0.94)';
+        fxLayer.appendChild(bounceEl);
+        fxWorld.projectiles.push({ el: bounceEl, phase: 'ricochet', x: 742, y: 124, opacity: 0.88, profile: { style: 'lob' }, trail: [] });
+
+        // 命爆漫画星芒 + 双层冲击波 + 12 条方向飞溅火花
+        fxWorld.shockwaves.push(
+          { x: 888, y: 224, r0: 16, r1: 128, color: '#FFE058', lw: 7, age: 0.10, life: 0.32 },
+          { x: 888, y: 224, r0: 10, r1: 168, color: '#FFF6CC', lw: 3.5, age: 0.08, life: 0.36 }
+        );
+        fxWorld.starbursts.push({
+          x: 884, y: 222, rot: 0.24, slashAngle: -0.52, size: 78, color: '#FFE159', age: 0.04, life: 0.22
+        });
+        const sparkSpecs = [
+          [920, 198, 240, -180, 26, 4.5, '#FFFDF0'], [938, 214, 310, -90, 28, 4.2, '#FFE058'],
+          [944, 240, 340, 20, 24, 3.8, '#FF723B'],   [928, 264, 260, 120, 22, 3.6, '#FFE058'],
+          [910, 174, 180, -250, 22, 3.8, '#FF9E3D'], [958, 196, 360, -140, 30, 4.0, '#FFFDF0'],
+          [964, 228, 380, -30, 28, 3.8, '#FFE058'],  [952, 258, 310, 95, 22, 3.5, '#FF723B'],
+          [872, 168, -90, -240, 20, 3.6, '#FFE058'], [852, 194, -180, -130, 22, 3.5, '#FFFDF0'],
+          [906, 276, 170, 190, 18, 3.2, '#FF9E3D'],  [976, 212, 400, -70, 24, 3.4, '#FF723B']
+        ];
+        sparkSpecs.forEach(([x, y, vx, vy, len, size, color]) => {
+          fxWorld.sparks.push({ x, y, vx, vy, len, size, color, age: 0.06, life: 0.34 });
+        });
+
+        renderFxCanvas();
+
+        const s0 = ordered[0] || { shotDmg: 104 };
+        const s1 = ordered[7] || { shotDmg: 58 };
+        spawnFloatNum(`总伤 -${summary.dmg}!`, 'burst-total', { x: 896, y: 38, static: true });
+        spawnFloatNum(`-${s0.shotDmg}!`, 'crit', { x: 816, y: 112, static: true });
+        spawnFloatNum(`-${s1.shotDmg}`, 'dmg', { x: 978, y: 120, static: true });
+      }
+
+      /* 悬浮 Tooltip（展示基础伤害、实格占位图与生效中的限时道具明细） */
+      const tooltipEl = document.getElementById('itemTooltip');
+      function showItemTooltip(def, rot, w, h, anchorEl, stats) {
+        document.getElementById('ttName').textContent = def.name;
+        const rarEl = document.getElementById('ttRarity');
+        rarEl.textContent = RARITY_LABEL[def.rarity];
+        rarEl.className = `tt-chip ${def.rarity}`;
+        document.getElementById('ttSize').textContent = `${def.cellCount}格 · ${w}×${h}`;
+
+        const dmgLabelEl = document.getElementById('ttDmgLabel');
+        const dmgValEl = document.getElementById('ttDmg');
+        const buffNoteEl = document.getElementById('ttBuffNote');
+        if (stats && stats.isBoosted) {
+          dmgLabelEl.textContent = `当前伤害 (基础 ${stats.base})`;
+          dmgValEl.textContent = stats.effDmg;
+          buffNoteEl.style.display = 'block';
+          buffNoteEl.textContent = stats.notes.join(' · ');
+        } else {
+          dmgLabelEl.textContent = '基础伤害';
+          dmgValEl.textContent = stats?.base ?? def.dmg;
+          buffNoteEl.style.display = 'none';
+        }
+        const shapeRowEl = document.getElementById('ttShapeRow');
+        if (shapeRowEl) {
+          shapeRowEl.innerHTML = `<span>实格占位</span>${WeaponCatalog.renderMiniShapeHtml(def, rot, 10)}`;
+        }
+
+        const stageRect = stageEl.getBoundingClientRect();
+        const itemRect = anchorEl.getBoundingClientRect();
+        const scale = stageRect.width / 1920;
+        const cx = (itemRect.left + itemRect.width / 2 - stageRect.left) / scale;
+        const topY = (itemRect.top - stageRect.top) / scale;
+
+        tooltipEl.style.left = Math.max(150, Math.min(1770, cx)) + 'px';
+        tooltipEl.style.top = Math.max(120, topY) + 'px';
+        tooltipEl.classList.add('visible');
+        tooltipEl.setAttribute('aria-hidden', 'false');
+      }
+
+      function hideItemTooltip() {
+        tooltipEl.classList.remove('visible');
+        tooltipEl.setAttribute('aria-hidden', 'true');
+      }
+
+      /* ================= 10. 按钮绑定与启动 ================= */
+      btnAttack.addEventListener('click', fireBackpackSalvo);
+      document.getElementById('btnOpenEditor').addEventListener('click', openSlideUpEditor);
+      document.getElementById('btnEditorApply').addEventListener('click', () => closeSlideUpEditor(true));
+      document.getElementById('btnEditorCancel').addEventListener('click', () => closeSlideUpEditor(false));
+
+      document.getElementById('btnRefillItems').addEventListener('click', () => {
+        TIMED_ITEMS.forEach(t => { consumableStock[t.id] = t.defaultStock; });
+        armedConsumableId = null;
+        closeDetailPopover();
+        renderAllEditViews();
+      });
+
+      document.getElementById('btnCancelArm').addEventListener('click', () => {
+        armedConsumableId = null;
+        renderAllEditViews();
+      });
+
+      document.getElementById('btnEditorClear').addEventListener('click', () => {
+        savedHeroBags[activeHeroId] = [];
+        renderAllEditViews();
+      });
+
+      document.getElementById('btnShelfReroll').addEventListener('click', () => {
+        rollRandomShelf8(false);
+        shelfViewport.scrollLeft = 0;
+        renderShelf();
+      });
+
+      document.getElementById('btnEditorReset').addEventListener('click', () => {
+        savedHeroBags[activeHeroId] = cloneBag(HEROES[activeHeroId].bag);
+        renderAllEditViews();
+      });
+
+      document.getElementById('btnShelfScrollLeft').addEventListener('click', () => {
+        shelfViewport.scrollBy({ left: -372, behavior: 'smooth' });
+      });
+
+      document.getElementById('btnShelfScrollRight').addEventListener('click', () => {
+        shelfViewport.scrollBy({ left: 372, behavior: 'smooth' });
+      });
+
+      document.getElementById('enemyActor').addEventListener('click', () => {
+        if (adventure || isEditing || isFiringSalvo) return;
+        activeDummyId = activeDummyId === 'boss' ? 'lancer' : 'boss';
+        syncHud();
+      });
+
+      document.getElementById('btnBackMap').addEventListener('click', () => {
+        if (adventure) {
+          if (!isFiringSalvo && !isEditing) Adventure.go('map');
+          return;
+        }
+        saveSharedRunes(placedRuneSlots);
+        window.location.href = `../beibaowuyu_map_16x9/index.html?hero=${encodeURIComponent(activeHeroId)}&runes=${encodeURIComponent(serializeRunes(placedRuneSlots))}`;
+      });
+
+      /* ================= 11. UIKit 126件活跃拆件资产图鉴（全行满排零孤卡） ================= */
+      const UIKIT_SECTIONS = [
+        {
+          title: '1. 熔岩裂谷全幅战场底图（1 件）',
+          colsClass: '',
+          items: [
+            { name: '16:9 熔岩裂谷战场底图', path: 'assets/extracted/bg_battle_fire_16x9.png', size: '1920×1080', tier: 'T2', desc: '自 miniMal Environment 2 / Preview_Fire.psd 无损去角色合成的全幅火山战场。', spanAll: true, wide: true }
+          ]
+        },
+        {
+          title: '2. 登场英雄与演练标靶立绘（5 件）',
+          colsClass: '',
+          items: [
+            { name: '英雄 · 密林游侠', path: 'assets/extracted/hero_archer.png', size: '103×127', tier: 'T2', desc: '射手职业 Q 版立绘。' },
+            { name: '英雄 · 铁血战卫', path: 'assets/extracted/hero_warrior.png', size: '109×155', tier: 'T2', desc: '战士职业 Q 版立绘。' },
+            { name: '英雄 · 秘法学者', path: 'assets/extracted/hero_mage.png', size: '146×142', tier: 'T2', desc: '法师职业 Q 版立绘。' },
+            { name: '标靶 · 遗迹骑枪兵', path: 'assets/extracted/enemy_lancer.png', size: '115×136', tier: 'T2', desc: '无血量不还手演练标靶立绘。' },
+            { name: '标靶 · 遗迹骸骨领主', path: 'assets/extracted/boss_skeleton.png', size: '184×130', tier: 'T2', desc: '可点击切换的大型骸骨标靶立绘。' }
+          ]
+        },
+        {
+          title: '3. 核心战斗 HUD 图标（4 件）',
+          colsClass: 'cols-4',
+          items: [
+            { name: '基础伤害利剑图标', path: 'assets/extracted/icon_atk.png', size: '70×69', tier: 'T2', desc: '装备基础伤害角标与「攻击」主按钮图标。' },
+            { name: '冒险行囊图标', path: 'assets/extracted/icon_backpack.png', size: '94×87', tier: 'T2', desc: '我方行囊与「打开背包编辑」核心图标。' },
+            { name: '返回箭头图标', path: 'assets/extracted/icon_back.png', size: '57×80', tier: 'T2', desc: '左上角返回地图按钮图标。' },
+            { name: '金币图标', path: 'assets/extracted/icon_gold.png', size: '52×52', tier: 'T2', desc: '顶部金币显示图标。' }
+          ]
+        },
+        {
+          title: '4. 面板框架与战术按钮（6 件）',
+          colsClass: 'cols-3',
+          items: [
+            { name: '炭黑双描边主面板', path: 'assets/extracted/panel_bg.png', size: '855×748', tier: 'T2', desc: '承载居中我方行囊与底部上滑武器货架主底板。' },
+            { name: '面板内嵌装饰描框', path: 'assets/extracted/panel_deco.png', size: '815×705', tier: 'T2', desc: '叠加在主面板内侧的细纹边饰框。' },
+            { name: '菱形封口横幅缎带', path: 'assets/extracted/panel_ribbon.png', size: '555×98', tier: 'T2', desc: '顶部演练计数与编辑态标题横幅底图。' },
+            { name: '猩红攻击主按钮', path: 'assets/extracted/btn_crimson.png', size: '361×127', tier: 'T2', desc: '「攻击」齐射主按钮与「清空行囊」按钮底图。' },
+            { name: '鎏金编辑主按钮', path: 'assets/adapted/btn_gold.png', size: '361×127', tier: 'T3', desc: '「打开背包编辑」与「完成编辑」亮金按钮底图。' },
+            { name: '深炭次级功能按钮', path: 'assets/extracted/btn_dark.png', size: '551×107', tier: 'T2', desc: '返回地图、恢复预设与取消按钮底图。' }
+          ]
+        },
+        {
+          title: '5. 背包八角格框与齐射光效（6 件）',
+          colsClass: 'cols-3',
+          items: [
+            { name: '空白背包格底槽', path: 'assets/extracted/slot_empty.png', size: '150×150', tier: 'T2', desc: '构成 6×4 行囊底盘的凹陷空格纹理。' },
+            { name: '金色齐射光晕外框', path: 'assets/extracted/slot_glow.png', size: '174×174', tier: 'T2', desc: '武器齐射瞬间与拖拽虚影点亮的 9-Slice 金光框。' },
+            { name: '普通品质格框', path: 'assets/extracted/slot_common.png', size: '189×189', tier: 'T2', desc: '灰色普通稀有度道具 9-Slice 八角格框。' },
+            { name: '精良品质格框', path: 'assets/extracted/slot_uncommon.png', size: '189×189', tier: 'T2', desc: '翠绿精良稀有度道具 9-Slice 八角格框。' },
+            { name: '稀有品质格框', path: 'assets/extracted/slot_rare.png', size: '189×189', tier: 'T2', desc: '蔚蓝稀有品质道具 9-Slice 八角格框。' },
+            { name: '史诗品质格框', path: 'assets/extracted/slot_epic.png', size: '189×189', tier: 'T2', desc: '绛紫史诗品质道具 9-Slice 八角格框。' }
+          ]
+        },
+        {
+          title: `6. 武器图鉴（${ITEM_LIST.length} 件）`,
+          colsClass: 'cols-5',
+          items: ITEM_LIST.map(w => ({
+            name: `${w.name} (${w.size} · ${w.dmg}伤)`,
+            path: w.icon,
+            size: w.pngSize,
+            tier: 'T3',
+            desc: `${RARITY_LABEL[w.rarity]} · 基础伤害 ${w.dmg} · 实占 ${w.cellCount} 格。`
+          }))
+        },
+        {
+          title: '7. 限时消耗道具（4 件 · 纯美术展示，点击弹小飘窗）',
+          colsClass: 'cols-4',
+          items: [
+            { name: '倍伤秘典（单武器×2）',   path: 'assets/extracted/item_tome_double.png',  size: '102×113', tier: 'T2', desc: '单轮限时：指定武器本轮伤害 ×2。' },
+            { name: '烈焰战巾（单武器+15）',  path: 'assets/extracted/item_scarf_flame.png',  size: '121×108', tier: 'T2', desc: '单轮限时：指定武器本轮伤害 +15。' },
+            { name: '战吼号角（全包×1.5）',   path: 'assets/extracted/item_war_horn.png',     size: '126×91',  tier: 'T2', desc: '单轮限时：本轮全包伤害 ×1.5。' },
+            { name: '幸运四叶草（单武器×3）', path: 'assets/extracted/item_lucky_clover.png', size: '101×117', tier: 'T2', desc: '单轮限时：指定武器本轮伤害 ×3。' }
+          ]
+        },
+        {
+          title: '8. 实装 84 枚刻纹符文石（60074–60157 · 效果待实装，大地图宝箱随机掉落与 5 槽自由镶嵌）',
+          colsClass: 'cols-6',
+          items: RUNE_DEFS.map(r => ({
+            name: `${r.name} (#${r.numId})`,
+            path: r.icon,
+            size: '256×256',
+            tier: 'T3',
+            desc: `${r.paletteLabel} · 效果待实装`
+          }))
+        }
+      ];
+
+      function renderUikitCatalog() {
+        const root = document.getElementById('uikitCatalogRoot');
+        const tierLabel = { T1: 'T1 原生直复', T2: 'T2 无损提取', T3: 'T3 风格适配' };
+        root.innerHTML = UIKIT_SECTIONS.map(sec => `
+          <div class="uikit-section">
+            <h2 class="uikit-section-title">${sec.title}</h2>
+            <div class="uikit-grid ${sec.colsClass || ''}">
+              ${sec.items.map(it => {
+                const fileName = it.path.split('/').pop();
+                return `
+                  <article class="asset-card ${it.spanAll ? 'span-all' : ''}">
+                    <div class="asset-preview-box ${it.wide ? 'wide-preview' : ''}">
+                      <span class="tier-badge tier-${it.tier.toLowerCase()}">${tierLabel[it.tier]}</span>
+                      <img src="${it.path}" alt="${it.name}" />
+                    </div>
+                    <div class="asset-meta">
+                      <div class="asset-name">${it.name}</div>
+                      <div class="asset-path">
+                        <span class="path-file" title="${it.path}">${fileName}</span>
+                        <span class="path-size">${it.size}</span>
+                      </div>
+                      <p class="asset-desc">${it.desc}</p>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      /* 初始化 */
+      if (adventure) {
+        restoreAdventureLayout();
+        document.getElementById('battleHeroHealth').hidden = false;
+        for (const id of ['btnRefillItems', 'btnShelfReroll', 'btnEditorReset', 'btnEditorClear']) {
+          document.getElementById(id).hidden = true;
+        }
+        document.getElementById('enemyActor').title = `每轮未被击败时反击 ${encounter.attack} 点伤害`;
+        document.querySelector('.drawer-title').textContent = '备用武器';
+        document.getElementById('shelfEmptyHint').textContent = '备用栏为空 · 在地图商店购买武器';
+      } else {
+        rollRandomShelf8(isCaptureMode);
+        renderUikitCatalog();
+      }
+      renderAllEditViews();
+
+      if (isCaptureMode) {
+        // 确定性截图演示：4 枚实装符文 + 空第 5 槽 + 游侠猎弓施加「倍伤秘典 ×2 限时」（纯基础伤害，零符文加成）
+        const curBag = getCurrentBag();
+        if (curBag[0]) {
+          curBag[0].tempMult = 2;
+          consumableStock.tome_double = 1;
+        }
+        if (captureModal === 'editor') {
+          openSlideUpEditor();
+        } else {
+          renderAllEditViews();
+          const summary = summarizeBag(curBag);
+          attackCount = 1;
+          lastBurstDmg = summary.dmg;
+          totalDummyDmg = summary.dmg;
+          syncHud();
+
+          if (captureCinema === 'attack') {
+            renderStaticCinemaAttackDemo(curBag, summary);
+          } else if (capturePop === 'rune') {
+            const firstRuneBtn = runeSlotsGrid.querySelector('.rune-slot-btn[data-slot-idx="0"]');
+            if (firstRuneBtn) openRunePopover(0, firstRuneBtn);
+          } else if (capturePop === 'rune-pick') {
+            const emptySlotBtn = runeSlotsGrid.querySelector('.rune-slot-btn[data-slot-idx="4"]');
+            if (emptySlotBtn) openRunePickerPopover(4, emptySlotBtn);
+          } else if (capturePop === 'item') {
+            const firstItemTile = timedItemsList.querySelector('.timed-art-tile[data-item-id="tome_double"]');
+            if (firstItemTile) openItemPopover(TIMED_ITEMS[0], firstItemTile);
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
