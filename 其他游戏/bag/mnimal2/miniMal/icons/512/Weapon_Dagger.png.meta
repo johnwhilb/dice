@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "81209b3e-543b-45c5-9d7a-e370c41041d6",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "81209b3e-543b-45c5-9d7a-e370c41041d6@6c48a",
+      "displayName": "Weapon_Dagger",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "81209b3e-543b-45c5-9d7a-e370c41041d6",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "81209b3e-543b-45c5-9d7a-e370c41041d6@f9941",
+      "displayName": "Weapon_Dagger",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": -1.5,
+        "offsetY": 3,
+        "trimX": 55,
+        "trimY": 54,
+        "width": 399,
+        "height": 398,
+        "rawWidth": 512,
+        "rawHeight": 512,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -199.5,
+            -199,
+            0,
+            199.5,
+            -199,
+            0,
+            -199.5,
+            199,
+            0,
+            199.5,
+            199,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            55,
+            458,
+            454,
+            458,
+            55,
+            60,
+            454,
+            60
+          ],
+          "nuv": [
+            0.107421875,
+            0.1171875,
+            0.88671875,
+            0.1171875,
+            0.107421875,
+            0.89453125,
+            0.88671875,
+            0.89453125
+          ],
+          "minPos": [
+            -199.5,
+            -199,
+            0
+          ],
+          "maxPos": [
+            199.5,
+            199,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "81209b3e-543b-45c5-9d7a-e370c41041d6@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "81209b3e-543b-45c5-9d7a-e370c41041d6@6c48a"
+  }
+}

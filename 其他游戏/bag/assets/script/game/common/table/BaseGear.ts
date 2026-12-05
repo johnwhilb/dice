@@ -7,6 +7,7 @@ import { JsonUtil } from "db://oops-framework/core/utils/JsonUtil";
  */
 interface GearConfigData {
     name: string;
+    shape: any[];
 }
 
 /**
@@ -157,5 +158,10 @@ export class BaseGear {
     /** 装备名称 */
     get name(): string {
         return this.data.name;
+    }
+
+    /** 占格矩阵 */
+    get shape(): any[] {
+        return this.data.shape;
     }
 }

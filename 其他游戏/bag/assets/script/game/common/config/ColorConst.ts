@@ -3,6 +3,19 @@ import { Color } from "cc";
 export class ColorConst {
     static readonly transitionCover: Color = new Color("#0f1420");
 
+    static readonly characterSpotlightOpacity = 87;
+
+    static readonly mapRoute = new Color(72, 61, 45, 172);
+    static readonly mapRouteVisited = new Color(245, 198, 100, 255);
+    static readonly mapRouteAvailable = new Color(255, 228, 161, 255);
+    static readonly mapNodeOutline = new Color("#141111");
+    static readonly mapNodeRim = new Color("#51463A");
+    static readonly mapNodeFill = new Color("#201A16");
+    static readonly mapNodeActiveFill = new Color("#423023");
+    static readonly mapNodeEmblem = new Color("#FFF4DF");
+    static readonly mapNodeLockedEmblem = new Color(255, 242, 220, 105);
+    static readonly mapProgressIdle = new Color("#494651");
+
     static readonly textTags: Map<string, string> = new Map<string, string>([
         ["fg", "#dadada"],
         ["bg10", "#707070"],

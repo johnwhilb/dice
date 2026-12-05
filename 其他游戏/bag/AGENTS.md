@@ -2,6 +2,7 @@
 
 ## 项目介绍
 
+- bag\mnimal2为我的游戏用ai生成的demo，可以从里面拿相关资源，但是不照搬demo代码，可能会要求你根据demo实现逻辑，当我说根据minimal实现某某界面的时候，你需要根据demo的逻辑实现该界面。
 - 画布大小为1334\*750。
 
 ## 角色与语言
@@ -22,7 +23,6 @@
 
 ## 编码规范
 
-- 代码参考标准为shop模块的代码规范，为本项目的代码规范，编写代码前请先查看shop模块。
 - 判空优先使用真值特性，例如 `if (val)` 或 `!!val`。禁止写 `val !== null && val !== undefined`。
 - 控制节点 `active` 时必须形成 true/false 闭环，避免 List Item 复用导致状态残留。优先写 `node.active = index === currentIndex;`。
 - 禁止使用 `var`。
@@ -68,7 +68,7 @@
 ## 预制体规范
 
 - 按钮节点 btn开头，例如 btnEnd、btnBuy等，点击效果无例外情况统一预制体里设置为scale=0.8。
-- label节点 分为动态label和静态label。如果label内容为动态，则起名lbt开头，例如lbtCount、lbtPrice等；如果label内容为静态，则起名txt开头，例如txtEnd、txtBuy等，label系统字体高度是字体大小的+2，如字体20，则高度设置为22。
+- label节点 分为动态label和静态label。如果label内容为动态，则起名lbt开头，例如lbtCount、lbtPrice等；如果label内容为静态，则起名txt开头，例如txtEnd、txtBuy等，label系统字体高度是字体大小的+2，如字体20，则高度设置为22，溢出处理默认为none，最小字体大小为20。
 
 ## 业务规则
 
@@ -80,3 +80,5 @@
 ## 项目结构
 
 - dice\其他游戏\bag\excel 项目excel表格，不要直接修改项目内的数据，所有数据要先修改excel表格，然后运行表格插件更新数据。
+- dice\其他游戏\snk\assets\bundle\gui\shop\ui 为snk项目的预制体规范，我们在拼界面的时候，要根据snk项目的预制体规范来拼界面。
+- dice\其他游戏\snk\assets\script\game\shop 为snk项目的shop模块代码规范，为本项目的代码规范，编写代码前请先查看shop模块的代码规范。

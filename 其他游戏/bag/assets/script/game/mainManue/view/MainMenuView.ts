@@ -1,11 +1,10 @@
-import { _decorator, Label } from "cc";
+import { _decorator } from "cc";
+import { oops } from "db://oops-framework/core/Oops";
 import { ecs } from "db://oops-framework/libs/ecs/ECS";
 import { gui } from "db://oops-framework/core/gui/Gui";
 import { LayerType } from "db://oops-framework/core/gui/layer/LayerEnum";
 import { CCView } from "db://oops-framework/module/common/CCView";
-import { GameAudio } from "../../common/GameAudio";
 import { lang } from "../../common/Language";
-import { TransitionView } from "../../initialize/view/TransitionView";
 import type { MainMenu } from "../MainMenu";
 
 const { ccclass } = _decorator;
@@ -14,29 +13,23 @@ const { ccclass } = _decorator;
 @ecs.register("MainMenuView", false)
 @gui.register("MainMenuView", { layer: LayerType.UI, prefab: "gui/mainMenu/ui/MainMenuView" })
 export class MainMenuView extends CCView<MainMenu> {
-    start() {
-        this.getNode("btnStart").getComponent(Label).string = lang("main_menu_start");
-        this.getNode("btnOptions").getComponent(Label).string = lang("main_menu_options");
-    }
+    private openingCharacterSelect = false;
 
     reset() {
     }
 
-    btnStart() {
-        GameAudio.playClick();
-        TransitionView.play(() => {
-            return this.ent.openGame().then((node) => {
-                if (!node) {
-                    return false;
+    btnNewGame() {
+        if (this.openingCharacterSelect) {
+            return;
+        }
+        this.openingCharacterSelect = true;
+        void this.ent.openCharacterSelect()
+            .then((node) => !!node, () => false)
+            .then((opened) => {
+                this.openingCharacterSelect = false;
+                if (!opened) {
+                    oops.gui.toast(lang("common_open_failed"));
                 }
-                this.remove();
-                return true;
             });
-        });
-    }
-
-    btnOptions() {
-        GameAudio.playClick();
-        this.ent.openOptions();
     }
 }

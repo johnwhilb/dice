@@ -1,0 +1,73 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: character-card-glow-vs:vert
+      frag: character-card-glow-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: one
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        cardParams: { value: [383.333, 533.333, 30.0, 5.0] }
+}%
+
+CCProgram character-card-glow-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec2 cardUv;
+  out vec4 cardColor;
+
+  vec4 vert () {
+    vec4 position = vec4(a_position, 1.0);
+    #if USE_LOCAL
+      position = cc_matWorld * position;
+    #endif
+    cardUv = a_texCoord;
+    cardColor = a_color;
+    return cc_matViewProj * position;
+  }
+}%
+
+CCProgram character-card-glow-fs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+
+  in vec2 cardUv;
+  in vec4 cardColor;
+
+  uniform CharacterCardGlow {
+    vec4 cardParams;
+  };
+
+  vec4 frag () {
+    float padding = cardParams.z;
+    float radius = cardParams.w;
+    vec2 point = (cardUv - 0.5) * (cardParams.xy + vec2(2.0 * padding));
+    vec2 edge = abs(point) - cardParams.xy * 0.5 + vec2(radius);
+    float distance = length(max(edge, vec2(0.0))) + min(max(edge.x, edge.y), 0.0) - radius;
+
+    float pulse = 0.5 + 0.5 * sin(cc_time.x * 2.3271);
+    float spread = padding * mix(0.72, 1.0, pulse);
+    float halo = 1.0 - smoothstep(0.0, spread, distance);
+    float edgeLight = exp(-max(0.0, distance) * 0.24);
+    float alpha = smoothstep(-1.5, 1.0, distance)
+      * (0.31 * halo * halo + 0.24 * edgeLight) * mix(0.78, 1.0, pulse);
+    vec3 tint = mix(cardColor.rgb, vec3(1.0), 0.2 * edgeLight);
+    return vec4(tint, alpha * cardColor.a);
+  }
+}%

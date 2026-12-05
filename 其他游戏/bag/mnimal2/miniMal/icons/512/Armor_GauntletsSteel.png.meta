@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "884c209c-7b16-4b07-916e-7aecc6503664",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "884c209c-7b16-4b07-916e-7aecc6503664@6c48a",
+      "displayName": "Armor_GauntletsSteel",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "884c209c-7b16-4b07-916e-7aecc6503664",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "884c209c-7b16-4b07-916e-7aecc6503664@f9941",
+      "displayName": "Armor_GauntletsSteel",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": -0.5,
+        "offsetY": -0.5,
+        "trimX": 55,
+        "trimY": 55,
+        "width": 401,
+        "height": 403,
+        "rawWidth": 512,
+        "rawHeight": 512,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -200.5,
+            -201.5,
+            0,
+            200.5,
+            -201.5,
+            0,
+            -200.5,
+            201.5,
+            0,
+            200.5,
+            201.5,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            55,
+            457,
+            456,
+            457,
+            55,
+            54,
+            456,
+            54
+          ],
+          "nuv": [
+            0.107421875,
+            0.10546875,
+            0.890625,
+            0.10546875,
+            0.107421875,
+            0.892578125,
+            0.890625,
+            0.892578125
+          ],
+          "minPos": [
+            -200.5,
+            -201.5,
+            0
+          ],
+          "maxPos": [
+            200.5,
+            201.5,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "884c209c-7b16-4b07-916e-7aecc6503664@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "884c209c-7b16-4b07-916e-7aecc6503664@6c48a"
+  }
+}

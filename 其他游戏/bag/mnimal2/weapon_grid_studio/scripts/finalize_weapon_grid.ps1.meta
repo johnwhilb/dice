@@ -1,0 +1,12 @@
+{
+  "ver": "1.0.0",
+  "importer": "*",
+  "imported": true,
+  "uuid": "0c45f095-c558-43fd-a66a-37cbb325fdde",
+  "files": [
+    ".json",
+    ".ps1"
+  ],
+  "subMetas": {},
+  "userData": {}
+}

@@ -1,0 +1,1 @@
+{"50001":{"minCount":2,"maxCount":2,"maybeEvent":[["shop",1],["chest",1]]},"50002":{"minCount":1,"maxCount":1,"maybeEvent":[["enemy",1]]},"50003":{"minCount":2,"maxCount":3,"maybeEvent":[["enemy",4],["shop",2],["chest",2]]},"50004":{"minCount":2,"maxCount":3,"maybeEvent":[["enemy",4],["elite",2],["chest",2]]},"50005":{"minCount":1,"maxCount":1,"maybeEvent":[["elite",1]]}}

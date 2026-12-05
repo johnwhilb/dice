@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "7a5119e5-7e6c-443c-8087-0b42fae2b6d2",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "7a5119e5-7e6c-443c-8087-0b42fae2b6d2@6c48a",
+      "displayName": "Stone_Lava_17",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "7a5119e5-7e6c-443c-8087-0b42fae2b6d2",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "7a5119e5-7e6c-443c-8087-0b42fae2b6d2@f9941",
+      "displayName": "Stone_Lava_17",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 1,
+        "trimY": 1,
+        "width": 174,
+        "height": 436,
+        "rawWidth": 176,
+        "rawHeight": 438,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -87,
+            -218,
+            0,
+            87,
+            -218,
+            0,
+            -87,
+            218,
+            0,
+            87,
+            218,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            1,
+            437,
+            175,
+            437,
+            1,
+            1,
+            175,
+            1
+          ],
+          "nuv": [
+            0.005681818181818182,
+            0.00228310502283105,
+            0.9943181818181818,
+            0.00228310502283105,
+            0.005681818181818182,
+            0.997716894977169,
+            0.9943181818181818,
+            0.997716894977169
+          ],
+          "minPos": [
+            -87,
+            -218,
+            0
+          ],
+          "maxPos": [
+            87,
+            218,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "7a5119e5-7e6c-443c-8087-0b42fae2b6d2@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "7a5119e5-7e6c-443c-8087-0b42fae2b6d2@6c48a"
+  }
+}

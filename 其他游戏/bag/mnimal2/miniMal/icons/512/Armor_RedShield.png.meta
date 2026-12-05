@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "fa670c33-b926-4d75-8b2e-3a5552c7d5e6",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "fa670c33-b926-4d75-8b2e-3a5552c7d5e6@6c48a",
+      "displayName": "Armor_RedShield",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "fa670c33-b926-4d75-8b2e-3a5552c7d5e6",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "fa670c33-b926-4d75-8b2e-3a5552c7d5e6@f9941",
+      "displayName": "Armor_RedShield",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": -1,
+        "offsetY": 0,
+        "trimX": 69,
+        "trimY": 55,
+        "width": 372,
+        "height": 402,
+        "rawWidth": 512,
+        "rawHeight": 512,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -186,
+            -201,
+            0,
+            186,
+            -201,
+            0,
+            -186,
+            201,
+            0,
+            186,
+            201,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            69,
+            457,
+            441,
+            457,
+            69,
+            55,
+            441,
+            55
+          ],
+          "nuv": [
+            0.134765625,
+            0.107421875,
+            0.861328125,
+            0.107421875,
+            0.134765625,
+            0.892578125,
+            0.861328125,
+            0.892578125
+          ],
+          "minPos": [
+            -186,
+            -201,
+            0
+          ],
+          "maxPos": [
+            186,
+            201,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "fa670c33-b926-4d75-8b2e-3a5552c7d5e6@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "fa670c33-b926-4d75-8b2e-3a5552c7d5e6@6c48a"
+  }
+}

@@ -1,0 +1,77 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: character-select-backdrop-vs:vert
+      frag: character-select-backdrop-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: one
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        backgroundColor: { value: [0.113725, 0.109804, 0.141176, 1], editor: { type: color, displayName: '背景颜色' } }
+        patternTexture: { value: white, editor: { displayName: '滚动贴图' } }
+        patternTint: { value: [0, 0, 0, 0.14], editor: { type: color, displayName: '纹理颜色和透明度' } }
+        tileWidth: { value: 148.611, target: patternLayout.x, editor: { displayName: '平铺宽度' } }
+        tileHeight: { value: 141.667, target: patternLayout.y, editor: { displayName: '平铺高度' } }
+        scrollPeriod: { value: 21.67, target: patternLayout.z, editor: { displayName: '滚动周期（秒）' } }
+        scrollX: { value: -1, target: patternMotion.x, editor: { displayName: '每周期横向移动格数' } }
+        scrollY: { value: -1, target: patternMotion.y, editor: { displayName: '每周期纵向移动格数' } }
+}%
+
+CCProgram character-select-backdrop-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+
+  in vec3 a_position;
+  in vec4 a_color;
+  out vec2 screenUv;
+  out float opacity;
+
+  vec4 vert () {
+    vec4 position = vec4(a_position, 1.0);
+    #if USE_LOCAL
+      position = cc_matWorld * position;
+    #endif
+    vec4 clip = cc_matViewProj * position;
+    screenUv = clip.xy / clip.w * vec2(0.5, -0.5) + 0.5;
+    opacity = a_color.a;
+    return clip;
+  }
+}%
+
+CCProgram character-select-backdrop-fs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+
+  in vec2 screenUv;
+  in float opacity;
+  uniform sampler2D patternTexture;
+
+  uniform CharacterSelectBackdrop {
+    vec4 backgroundColor;
+    vec4 patternTint;
+    vec4 patternLayout;
+    vec4 patternMotion;
+  };
+
+  vec4 frag () {
+    float aspect = cc_screenSize.x / max(cc_screenSize.y, 1.0);
+    vec2 point = screenUv * vec2(aspect, 1.0) * 750.0;
+    vec2 tileSize = max(patternLayout.xy, vec2(1.0));
+    vec2 drift = fract(patternMotion.xy * (cc_time.x / max(patternLayout.z, 0.01)));
+    vec4 pattern = texture(patternTexture, fract(point / tileSize - drift));
+    vec3 color = mix(backgroundColor.rgb, pattern.rgb * patternTint.rgb, pattern.a * patternTint.a);
+    return vec4(color, backgroundColor.a * opacity);
+  }
+}%

@@ -10,6 +10,10 @@ export class MainMenu extends CCEntity {
         return this.addUi(MainMenuView);
     }
 
+    openCharacterSelect() {
+        return smc.characterSelect.open();
+    }
+
     openGame() {
         return this.addUi(BlankGameView);
     }
